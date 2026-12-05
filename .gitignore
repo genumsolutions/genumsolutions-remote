@@ -1,0 +1,58 @@
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native signing / secrets (NEVER commit)
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+/keystores/
+*.secret
+
+# Secrets / env (NEVER commit)
+.env
+.env.local
+.env*.local
+google-services.json
+local.properties
+
+# Android machine-local SDK path
+local.properties
+
+# Metro / build artifacts
+.metro-health-check*
+*.tsbuildinfo
+
+# Playwright smoke test artifacts
+test-results/
+playwright-report/
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# macOS
+.DS_Store
+*.pem
+
+# generated native folders (regenerate via prebuild)
+/ios
+/android
+
+# built APK artifacts
+/releases/
+
+# local agent / editor metadata
+.claude/
+CLAUDE.md
+.opencode/
