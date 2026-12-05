@@ -1,0 +1,57 @@
+import { Pressable, ScrollView, Text } from "react-native";
+
+/**
+ * One consistent sub-tab strip for every admin section.
+ *
+ * The website uses the same one-row, horizontally scrolling chip pattern
+ * (`components/admin/AdminSubTabs.tsx`): only the active chip is navy, labels
+ * never wrap, and the strip never pushes the panel into a second row. Keep the
+ * two implementations visually identical.
+ */
+export function AdminSubTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+}: {
+  items: readonly T[];
+  value: T;
+  onChange: (next: T) => void;
+  label: string;
+}) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      className="grow-0 shrink-0 border-b border-line bg-card"
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 8 }}
+      accessibilityLabel={label}
+    >
+      {items.map((item) => {
+        const active = item === value;
+        return (
+          <Pressable
+            key={item}
+            onPress={() => onChange(item)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={item}
+            style={{ minHeight: 36 }}
+            className={`justify-center rounded-full border px-4 ${
+              active ? "border-navy bg-navy" : "border-line bg-card"
+            }`}
+          >
+            <Text
+              numberOfLines={1}
+              className={`text-[11px] font-black uppercase tracking-[0.04em] ${
+                active ? "text-white" : "text-navy"
+              }`}
+            >
+              {item}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}

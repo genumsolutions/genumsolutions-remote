@@ -56,3 +56,16 @@ yarn-error.*
 .claude/
 CLAUDE.md
 .opencode/
+
+# ── mobile/ (Expo app) — generated / local only ────────────────────
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/test-results/
+mobile/playwright-report/
+mobile/releases/
+mobile/keystores/
+mobile/android/
+mobile/ios/
+mobile/.env

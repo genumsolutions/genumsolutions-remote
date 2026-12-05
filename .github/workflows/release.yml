@@ -1,0 +1,217 @@
+# =====================================================================
+# Release - build the signed Android release APK for the REMOTE (control) app on CI
+# (GitHub Actions) and publish it + its manifest to the shared Supabase
+# bucket.
+#
+# Split (2026-12-06): this repo is genumsolutions-remote, one half of the app
+# that used to be genumsolutions-app. It builds and publishes its OWN APK and
+# manifest names (genum-solutions-remote-*.apk, release-remote.json) into the same
+# public `app-releases` bucket the original app and genumsolutions-shop use,
+# so the three apps never overwrite each other's releases.
+#
+# Everything version-related is read dynamically from app.json (the single
+# source of truth) - nothing is hardcoded here. The versioned filename and
+# manifest are derived at runtime by scripts/upload-release.mjs.
+#
+# REQUIRED repo secrets (already configured):
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+#   ANDROID_KEYSTORE_B64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+#   EXPO_PUBLIC_SUPABASE_ANON_KEY
+#   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID, EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID
+#   EXPO_TOKEN
+#
+# NOTE: EXPO_PUBLIC_* values are inlined into the JS bundle by Metro at build
+# time. CI has no .env file, so they MUST come from these secrets - a bundle
+# built without them gets an empty Supabase config and crashes on open.
+# EXPO_PUBLIC_SUPABASE_URL is not a separate secret: it reuses SUPABASE_URL.
+# =====================================================================
+name: Release Android APK (Remote)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/app.json"
+      - "mobile/package.json"
+      - "mobile/package-lock.json"
+      - "mobile/plugins/**"
+      - "mobile/keystores/**"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the APK and release manifest to Supabase
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: release-apk-remote
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    if: github.ref == 'refs/heads/main'
+    name: Build + upload signed APK
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK (licenses + platform 36)
+        run: |
+          SDK_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="${SDK_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
+          "${SDKMANAGER}" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" || true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-remote-${{ runner.os }}-${{ hashFiles('mobile/package.json', 'mobile/plugins/**') }}
+          restore-keys: |
+            gradle-remote-${{ runner.os }}-
+
+      - name: Cache Expo prebuild (android/)
+        uses: actions/cache@v4
+        with:
+          path: mobile/android
+          key: prebuild-remote-${{ runner.os }}-${{ hashFiles('mobile/app.json', 'mobile/package.json', 'mobile/plugins/**') }}
+          restore-keys: |
+            prebuild-remote-${{ runner.os }}-
+
+      - name: Check Supabase config
+        id: check-supabase
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Supabase not configured::Skipping APK upload."
+          fi
+
+      - name: Verify Supabase project (env vs release URLs)
+        if: steps.check-supabase.outputs.configured == 'true'
+        run: node scripts/check-supabase-ref.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Expo doctor (release preflight)
+        run: npm run doctor
+
+      - name: Reconstruct release signing credentials
+        run: |
+          mkdir -p keystores
+          rm -f keystores/keystore.properties
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
+            if [ -z "${{ secrets.STORE_PASSWORD }}" ] || [ -z "${{ secrets.KEY_ALIAS }}" ] || [ -z "${{ secrets.KEY_PASSWORD }}" ]; then
+              echo "::error::ANDROID_KEYSTORE_B64 is set but STORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD are missing."
+              exit 1
+            fi
+            echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 --decode > keystores/genum-release.jks
+            if [ ! -s keystores/genum-release.jks ]; then
+              echo "::error::ANDROID_KEYSTORE_B64 decoded to an empty keystore file."
+              exit 1
+            fi
+            STORE_FILE="../../keystores/genum-release.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$STORE_FILE" \
+              "${{ secrets.STORE_PASSWORD }}" \
+              "${{ secrets.KEY_ALIAS }}" \
+              "${{ secrets.KEY_PASSWORD }}" > keystores/keystore.properties
+            keystore_file="$(pwd)/keystores/genum-release.jks"
+            if ! keytool -list -keystore "$keystore_file" -storepass "${{ secrets.STORE_PASSWORD }}" -alias "${{ secrets.KEY_ALIAS }}" >/dev/null 2>&1; then
+              echo "::error::Release keystore validation failed for alias '${{ secrets.KEY_ALIAS }}'."
+              exit 1
+            fi
+            echo "::notice::Release signing configured and validated."
+          else
+            echo "::warning title=No release keystore::ANDROID_KEYSTORE_B64 not set; building with the debug key."
+          fi
+
+      - name: Regenerate android/ (expo prebuild)
+        run: |
+          APP_CODE=$(node -p "require('./app.json').expo.android.versionCode")
+          if [ -f android/app/build.gradle ] && grep -q "versionCode $APP_CODE " android/app/build.gradle; then
+            echo "android/ restored from cache, versionCode matches ($APP_CODE) - skipping prebuild"
+          else
+            echo "android/ cache missing or stale (need versionCode $APP_CODE) - regenerating"
+            npx expo prebuild -p android --no-install
+          fi
+
+      - name: Apply Gradle optimizations
+        run: |
+          if [ -f android/gradle.properties ]; then
+            if ! grep -q "org.gradle.caching=true" android/gradle.properties; then
+              echo "" >> android/gradle.properties
+              echo "# Incremental build optimization" >> android/gradle.properties
+              echo "org.gradle.caching=true" >> android/gradle.properties
+              echo "org.gradle.configureondemand=true" >> android/gradle.properties
+              echo "org.gradle.workers.max=4" >> android/gradle.properties
+            fi
+            sed -i 's/-Xmx2048m/-Xmx4096m/' android/gradle.properties
+            sed -i 's/-XX:MaxMetaspaceSize=512m/-XX:MaxMetaspaceSize=1024m/' android/gradle.properties
+          fi
+
+      - name: Build signed release APK
+        id: build-apk
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --parallel
+          ls -l app/build/outputs/apk/release/
+
+      - name: Upload APK + release manifest
+        id: upload
+        if: >-
+          steps.check-supabase.outputs.configured == 'true' &&
+          (github.event_name != 'workflow_dispatch' || inputs.publish)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set +e
+          node scripts/upload-release.mjs --apk android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          UPLOAD_EXIT=$?
+          if [ $UPLOAD_EXIT -eq 0 ]; then
+            echo "uploaded=true" >> "$GITHUB_OUTPUT"
+            echo "APK + release manifest published (remote)."
+          else
+            echo "::error::APK or manifest upload failed (exit $UPLOAD_EXIT)."
+          fi
+          exit $UPLOAD_EXIT
+
+      - name: Retain release APK as a workflow artifact
+        if: always() && steps.build-apk.outcome == 'success'
+        uses: actions/upload-artifact@v5
+        with:
+          name: genum-solutions-remote-apk-${{ github.run_number }}
+          path: mobile/android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          if-no-files-found: error
+          retention-days: 7
