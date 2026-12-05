@@ -154,12 +154,16 @@ describe("AboutScreen computeLiveStats — parity with website /about liveCounts
 });
 
 // =====================================================================
-// Cross-link CTAs — the website /about shop-links row.
+// Cross-link CTAs.
+//
+// Split (2026-12-06): the row used to mirror the website's shop links. In the
+// control app it points at the control surfaces, since the storefront routes
+// live in genumsolutions-shop.
 // =====================================================================
-describe("AboutScreen cross-link CTAs — same four links as website /about", () => {
-  const LABELS = ["Shop components", "3D products", "Projects", "Open tools"];
+describe("AboutScreen cross-link CTAs — the control surfaces", () => {
+  const LABELS = ["Control panel", "Connect a device", "Open tools"];
 
-  it("offers all four destinations in the website's order", () => {
+  it("offers all three destinations in order", () => {
     let previous = -1;
     for (const label of LABELS) {
       const index = src.indexOf(`label: "${label}"`);
@@ -168,18 +172,17 @@ describe("AboutScreen cross-link CTAs — same four links as website /about", ()
     }
   });
 
-  it("sends the two TAB destinations through Main, not as stack routes", () => {
-    expect(src).toContain('{ label: "Shop components", tab: "Shop" }');
-    expect(src).toContain('{ label: "3D products", tab: "Printing" }');
+  it("sends the Control panel through Main, not as a stack route", () => {
+    expect(src).toContain('{ label: "Control panel", tab: "Control" }');
     expect(src).toContain('navigation.navigate("Main", { screen: link.tab })');
   });
 
-  it("PUSHES Projects and Open tools — neither is a bottom tab", () => {
-    // The regression this guards: typing all four as `Main` tab screens
-    // compiles against a locally invented param type and then throws at
-    // runtime, because MainTabParamList is Home/Printing/Shop/Menu only.
-    expect(src).toContain('{ label: "Projects", route: "Projects" }');
-    expect(src).toContain('{ label: "Open tools", route: "Tools" }');
+  it("PUSHES the device setup and open tools — neither is a bottom tab", () => {
+    // The regression this guards: typing a stack destination as a `Main` tab
+    // screen compiles against a locally invented param type and then throws at
+    // runtime, because MainTabParamList is Home/Control/Menu here.
+    expect(src).toContain('{ label: "Connect a device", route: "DeviceSetup" }');
+    expect(src).toContain('{ label: "Open tools", route: "OpenTools" }');
     expect(src).toContain("navigation.push(link.route)");
   });
 
