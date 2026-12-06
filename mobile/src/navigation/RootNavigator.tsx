@@ -1,16 +1,12 @@
 // =====================================================================
 // RootNavigator - GENUM Solutions REMOTE app navigation tree.
 //
-// Split from genumsolutions-app (2026-12-06): identical to the original
-// navigator minus the storefront routes, which live in
-// genumsolutions-shop. Control routes are unchanged so this file stays
-// mergeable with the original.
+// Remote-only app: control + remote screens only.
 //
 //   RootStack
 //     ├─ Main   (swipeable pager: Home / Control / Menu)
-//     └─ Tools, RemoteControl, DeviceSetup, DeviceConnection,
-//        UserPreferences, OpenTools, Contact, About, Legal, Account,
-//        Admin, Update
+//     └─ RemoteControl, DeviceSetup, DeviceConnection, UserPreferences,
+//        OpenTools, Contact, About, Legal, Account, Admin, Update
 // =====================================================================
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
