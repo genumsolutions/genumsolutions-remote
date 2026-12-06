@@ -61,7 +61,7 @@ export function BrandHeader() {
               GENUM
             </Text>
             <Text className="text-xs font-bold uppercase tracking-widest text-navy-light">
-              Solutions Pvt. Ltd.
+              Remote control
             </Text>
           </View>
         </Pressable>

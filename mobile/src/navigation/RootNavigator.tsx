@@ -20,15 +20,12 @@ import { AccountScreen } from "../screens/AccountScreen";
 import { MenuScreen } from "../screens/MenuScreen";
 import { RemoteHomeScreen } from "../screens/RemoteHomeScreen";
 import { MainTabPager } from "./MainTabPager";
-import { ContactScreen } from "../screens/ContactScreen";
-import { AboutScreen } from "../screens/AboutScreen";
 import { ToolsScreen } from "../screens/ToolsScreen";
 import { RemoteControlScreen } from "../screens/RemoteControlScreen";
 import { DeviceSetupScreen } from "../screens/DeviceSetupScreen";
 import { DeviceConnectionScreen } from "../screens/DeviceConnectionScreen";
 import { UserPreferencesScreen } from "../screens/UserPreferencesScreen";
 import { UpdateScreen } from "../screens/UpdateScreen";
-import { OpenToolsScreen } from "../screens/OpenToolsScreen";
 import { LegalScreen } from "../screens/LegalScreen";
 import { FloatingRemoteButton } from "../components/FloatingRemoteButton";
 import { withErrorBoundary } from "../components/withErrorBoundary";
@@ -43,8 +40,6 @@ const MainTabsSafe = withErrorBoundary(MainTabs, "Main");
 const HomeScreenSafe = withErrorBoundary(RemoteHomeScreen, "Home");
 const MenuScreenSafe = withErrorBoundary(MenuScreen, "Menu");
 const AccountScreenSafe = withErrorBoundary(AccountScreen, "Account");
-const ContactScreenSafe = withErrorBoundary(ContactScreen, "Contact");
-const AboutScreenSafe = withErrorBoundary(AboutScreen, "About");
 const ToolsScreenSafe = withErrorBoundary(ToolsScreen, "Tools");
 const RemoteControlScreenSafe = withErrorBoundary(
   RemoteControlScreen,
@@ -59,7 +54,6 @@ const DeviceConnectionScreenSafe = withErrorBoundary(
   "DeviceConnection",
 );
 const AdminScreenSafe = withErrorBoundary(AdminScreen, "Admin");
-const OpenToolsScreenSafe = withErrorBoundary(OpenToolsScreen, "OpenTools");
 const LegalScreenSafe = withErrorBoundary(LegalScreen, "Legal");
 const UserPreferencesScreenSafe = withErrorBoundary(
   UserPreferencesScreen,
@@ -103,26 +97,6 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "My Account",
-            headerTintColor: "#1e3a8a",
-            headerBackTitle: "Back",
-          }}
-        />
-        <Stack.Screen
-          name="Contact"
-          component={ContactScreenSafe}
-          options={{
-            headerShown: true,
-            title: "Contact",
-            headerTintColor: "#1e3a8a",
-            headerBackTitle: "Back",
-          }}
-        />
-        <Stack.Screen
-          name="About"
-          component={AboutScreenSafe}
-          options={{
-            headerShown: true,
-            title: "About",
             headerTintColor: "#1e3a8a",
             headerBackTitle: "Back",
           }}
@@ -193,16 +167,6 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "App Update",
-            headerTintColor: "#1e3a8a",
-            headerBackTitle: "Back",
-          }}
-        />
-        <Stack.Screen
-          name="OpenTools"
-          component={OpenToolsScreenSafe}
-          options={{
-            headerShown: true,
-            title: "Open Tools",
             headerTintColor: "#1e3a8a",
             headerBackTitle: "Back",
           }}

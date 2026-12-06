@@ -188,7 +188,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
 
       <View
         style={{ paddingBottom: insets.bottom }}
-        className="flex-row items-center border-t border-line bg-white"
+        className="flex-row items-center border-t border-line bg-white px-2 pt-1.5"
       >
         {TAB_ORDER.map((key) => {
           const active = key === page;
@@ -200,16 +200,18 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={key}
-              className="flex-1 items-center justify-center pb-2 pt-2.5"
+              className="flex-1 items-center justify-center py-1"
             >
-              <View className="relative">
-                <Feather name={TAB_ICONS[key]} size={22} color={color} />
-              </View>
-              <Text
-                className={`mt-1 text-[10px] font-bold ${active ? "text-navy" : "text-slate-500"}`}
+              <View
+                className={`items-center rounded-2xl px-5 pb-1.5 pt-2 ${active ? "bg-navy/10" : ""}`}
               >
-                {TAB_LABELS[key]}
-              </Text>
+                <Feather name={TAB_ICONS[key]} size={21} color={color} />
+                <Text
+                  className={`mt-1 text-[10px] font-bold ${active ? "text-navy" : "text-slate-500"}`}
+                >
+                  {TAB_LABELS[key]}
+                </Text>
+              </View>
             </Pressable>
           );
         })}

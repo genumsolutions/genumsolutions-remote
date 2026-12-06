@@ -1,12 +1,10 @@
 // =====================================================================
-// MenuScreen - the Menu tab. A compact destinations list that renders in
-// the same space as Home / Shop / Cart (between the brand header and the
-// bottom tab bar), so it never blocks or overlays the tabs.
+// MenuScreen - the Remote app's settings hub.
 //
-// U-23 (2026-09-24): ONE MenuItem row component now drives nav rows (with
-// a chevron) and toggle rows (with a Switch in the same `right` slot) —
-// no more hand-written, double-padded View+Switch markup. Each row keeps
-// a consistent 48pt-tall touch target and a muted icon chip.
+// Split 2026-12-06: storefront and company pages (About, Contact, Journal,
+// Open Tools) live in genumsolutions-shop. This menu only carries the remote
+// surfaces: control destinations, app preferences, staff tools and the two
+// legal documents every install needs.
 // =====================================================================
 import React, { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View, Pressable, Switch } from "react-native";
@@ -14,7 +12,6 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
 import { useApp } from "../context/AppContext";
-import type { RootStackParamList } from "../navigation/types";
 import {
   biometricsSupport,
   loadBiometricsPref,
@@ -25,31 +22,10 @@ import { loadHapticsPref, setHapticsEnabled } from "../services/hapticsService";
 
 type IconName = ComponentProps<typeof Feather>["name"];
 
-type Dest = {
-  icon: IconName;
-  label: string;
-  screen?: string;
-};
-
-// Split (2026-12-06): storefront destinations (Services, Projects, Journal)
-// live in genumsolutions-shop. This app is the control surface.
-const EXPLORE: Dest[] = [
-  { icon: "tool", label: "Open Tools", screen: "OpenTools" },
-];
-
-const COMPANY: Dest[] = [
-  { icon: "cpu", label: "Control Panel", screen: "Tools" },
-  { icon: "info", label: "About", screen: "About" },
-  { icon: "phone", label: "Contact", screen: "Contact" },
-  { icon: "shield", label: "Privacy Policy", screen: "Legal" },
-  { icon: "file-text", label: "Terms of Service", screen: "Legal" },
-];
-
 export function MenuScreen() {
   const navigation = useNavigation<any>();
   const { isStaff, isPro, themeMode, setThemeMode, refreshProfile } = useApp();
 
-  // C7: haptics toggle (everyone). Default ON, hydrated once on mount.
   const [hapticsOn, setHapticsOn] = useState(true);
   useEffect(() => {
     void loadHapticsPref().then(setHapticsOn);
@@ -62,8 +38,7 @@ export function MenuScreen() {
     }, [refreshProfile]),
   );
 
-  // C7: biometric admin lock (staff only). The support probe decides
-  // whether the row renders at all; unsupported devices show nothing.
+  // C7: biometric admin lock (staff only).
   const [bioSupport, setBioSupport] = useState<BiometricsSupport | null>(null);
   const [bioOn, setBioOn] = useState(false);
   const [bioBusy, setBioBusy] = useState(false);
@@ -83,8 +58,6 @@ export function MenuScreen() {
     setBioBusy(true);
     try {
       const ok = await setBiometricsEnabled(on);
-      // Enabling is rejected when the biometric prompt fails/cancelled —
-      // the switch stays off in that case.
       setBioOn(ok);
     } finally {
       setBioBusy(false);
@@ -94,53 +67,25 @@ export function MenuScreen() {
   return (
     <ScrollView
       className="flex-1 bg-surface"
-      contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
     >
-      <MenuGroup title="Explore">
-        {EXPLORE.map((d) => (
-          <MenuItem
-            key={d.label}
-            icon={d.icon}
-            label={d.label}
-            onPress={() => navigation.push(d.screen)}
-          />
-        ))}
-      </MenuGroup>
-
-      <MenuGroup title="Company">
-        {COMPANY.map((d) => (
-          <MenuItem
-            key={d.label}
-            icon={d.icon}
-            label={d.label}
-            onPress={() =>
-              d.screen === "Legal"
-                ? navigation.push("Legal", {
-                    doc: d.label === "Privacy Policy" ? "privacy" : "terms",
-                  })
-                : navigation.push(d.screen)
-            }
-          />
-        ))}
-      </MenuGroup>
-
-      {/* Downloads & Software Updates - visible without signing in. */}
-      <MenuGroup title="Downloads & Software Updates">
+      <MenuGroup title="Control">
         <MenuItem
-          icon="download"
-          label="App Updates"
-          onPress={() => navigation.push("Update")}
+          icon="cpu"
+          label="Control panel"
+          hint="Machine catalog, live status and drive decks"
+          onPress={() => navigation.push("Tools")}
         />
-      </MenuGroup>
-
-      {/* R4-7 (owner 2026-09-30): the USER hub — every device ever connected
-          through ANY transport (set · edit · delete) + the per-robot profiles
-          (unchanged scope). Pro feature — the screen itself explains the tier
-          gate to free users. */}
-      <MenuGroup title="User Settings">
+        <MenuItem
+          icon="link"
+          label="Device setup"
+          hint="Bluetooth, Wi-Fi or the car's own hotspot"
+          onPress={() => navigation.push("DeviceSetup")}
+        />
         <MenuItem
           icon="sliders"
           label="User preferences"
+          hint="Device garage and per-robot profiles"
           onPress={() => navigation.push("UserPreferences")}
           right={
             isPro ? undefined : (
@@ -154,8 +99,13 @@ export function MenuScreen() {
         />
       </MenuGroup>
 
-      {/* Appearance - theme toggle moved here from the Account page */}
-      <MenuGroup title="Appearance">
+      <MenuGroup title="App">
+        <MenuItem
+          icon="download"
+          label="App updates"
+          hint="Check for a newer Remote build"
+          onPress={() => navigation.push("Update")}
+        />
         <MenuItem
           icon={themeMode === "dark" ? "moon" : "sun"}
           label="Dark theme"
@@ -170,46 +120,10 @@ export function MenuScreen() {
             />
           }
         />
-      </MenuGroup>
-
-      {/* C7/U-47v3 fix: the Security group ALWAYS renders for staff. When
-          the device cannot prompt (OTA inside an old APK, no sensor), the
-          switch shows WHY instead of hiding the row — previously a stale
-          "on" pref with no switch left the admin lock permanently engaged
-          with no way to turn it off (owner report). */}
-      {isStaff ? (
-        <MenuGroup title="Security">
-          <MenuItem
-            icon="lock"
-            label="Biometric admin lock"
-            hint={
-              bioSupport && !bioSupport.supported
-                ? "Not available on this device — the lock is disabled"
-                : "Face ID / fingerprint before opening the Admin screen"
-            }
-            right={
-              <Switch
-                value={bioOn && Boolean(bioSupport?.supported)}
-                disabled={
-                  bioBusy || Boolean(bioSupport && !bioSupport.supported)
-                }
-                onValueChange={(on) => void toggleBiometrics(on)}
-                trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
-                thumbColor="#ffffff"
-                accessibilityLabel="Toggle biometric admin lock"
-              />
-            }
-          />
-        </MenuGroup>
-      ) : null}
-
-      {/* C7: haptics on/off (everyone). Default ON — matches the previous
-          always-vibrate behavior of the raw Vibration calls. */}
-      <MenuGroup title="Feedback">
         <MenuItem
           icon="zap"
           label="Haptic feedback"
-          hint="Vibrate on taps, mode changes, and confirmations"
+          hint="Vibrate on taps, mode changes and confirmations"
           onPress={() => {
             setHapticsOn(!hapticsOn);
             void setHapticsEnabled(!hapticsOn);
@@ -230,6 +144,30 @@ export function MenuScreen() {
       </MenuGroup>
 
       {isStaff ? (
+        <MenuGroup title="Security">
+          <MenuItem
+            icon="lock"
+            label="Biometric admin lock"
+            hint={
+              bioSupport && !bioSupport.supported
+                ? "Not available on this device — the lock is disabled"
+                : "Face ID / fingerprint before opening the Admin screen"
+            }
+            right={
+              <Switch
+                value={bioOn && Boolean(bioSupport?.supported)}
+                disabled={bioBusy || Boolean(bioSupport && !bioSupport.supported)}
+                onValueChange={(on) => void toggleBiometrics(on)}
+                trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+                thumbColor="#ffffff"
+                accessibilityLabel="Toggle biometric admin lock"
+              />
+            }
+          />
+        </MenuGroup>
+      ) : null}
+
+      {isStaff ? (
         <MenuGroup title="Admin">
           <MenuItem
             icon="settings"
@@ -238,6 +176,24 @@ export function MenuScreen() {
           />
         </MenuGroup>
       ) : null}
+
+      <MenuGroup title="Legal">
+        <MenuItem
+          icon="shield"
+          label="Privacy Policy"
+          onPress={() => navigation.push("Legal", { doc: "privacy" })}
+        />
+        <MenuItem
+          icon="file-text"
+          label="Terms of Service"
+          onPress={() => navigation.push("Legal", { doc: "terms" })}
+        />
+      </MenuGroup>
+
+      <Text className="mt-6 px-5 text-center text-[11px] leading-4 text-muted">
+        GENUM Remote controls GENUM hardware only. Shopping, projects and
+        support live in the GENUM Solutions Shop app.
+      </Text>
     </ScrollView>
   );
 }
@@ -276,7 +232,6 @@ function MenuItem({
 }) {
   const content = (
     <>
-      {/* Muted icon chip keeps every row visually aligned. */}
       <View className="h-9 w-9 items-center justify-center rounded-lg bg-mist">
         <Feather name={icon} size={17} color="#64748b" />
       </View>
@@ -285,10 +240,7 @@ function MenuItem({
           {label}
         </Text>
         {hint ? (
-          <Text
-            numberOfLines={2}
-            className="mt-0.5 text-xs leading-4 text-muted"
-          >
+          <Text numberOfLines={2} className="mt-0.5 text-xs leading-4 text-muted">
             {hint}
           </Text>
         ) : null}

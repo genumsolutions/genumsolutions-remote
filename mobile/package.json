@@ -1,6 +1,6 @@
 {
   "name": "genum-solutions-remote",
-  "version": "1.0.0",
+  "version": "5.1.0",
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
