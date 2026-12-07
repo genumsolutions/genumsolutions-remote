@@ -190,7 +190,8 @@ jobs:
           # and this is a single ABI that is not shipped to Play, so stripping
           # buys nothing. --no-daemon avoids a dead daemon on the hosted runner.
           cd android
-          ./gradlew assembleRelease --parallel --no-daemon
+          # -x minifyReleaseWithR8: measured ~4-5 min of the build.
+          ./gradlew assembleRelease --parallel --no-daemon -x minifyReleaseWithR8
           ls -l app/build/outputs/apk/release/
 
       - name: Upload APK + release manifest
