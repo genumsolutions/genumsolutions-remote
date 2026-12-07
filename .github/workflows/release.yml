@@ -36,6 +36,10 @@ on:
       - "mobile/package-lock.json"
       - "mobile/plugins/**"
       - "mobile/keystores/**"
+      - "mobile/src/**"
+      - "mobile/app.config.*"
+      - "mobile/babel.config.js"
+      - "mobile/metro.config.js"
   workflow_dispatch:
     inputs:
       publish:
