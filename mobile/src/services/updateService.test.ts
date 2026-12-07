@@ -70,6 +70,7 @@ import * as FileSystem from "expo-file-system";
 import * as IntentLauncher from "expo-intent-launcher";
 import {
   cacheFileNameFor,
+  checkForUpdate,
   compareVersions,
   downloadAndInstall,
 } from "./updateService";
@@ -168,6 +169,40 @@ describe("downloadAndInstall (R-20a cache-target behavior)", () => {
     await expect(downloadAndInstall(URL_323)).rejects.toThrow(
       /install:.*no intent handler/,
     );
+  });
+});
+
+describe("checkForUpdate (version source of truth)", () => {
+  it("compares against the native build, not a copied constant", async () => {
+    // The shipped bug: site.ts said 5.1.0 while the APK was 5.2.1, so the
+    // check kept offering a finished update. This pins that the decision
+    // comes from the version the APK itself reports.
+    const manifest = {
+      version: "5.2.1",
+      version_code: 105,
+      apkUrl: "https://x/genum-solutions-remote-5.2.1.apk",
+      sizeLabel: "38.5 MB",
+    };
+    const result = await checkForUpdate(
+      async () => ({ ok: true, json: async () => manifest }) as unknown as Response,
+      "https://x/release-remote.json",
+    );
+    expect(result.status).toBe("update-available");
+    expect(result.latestVersion).toBe("5.2.1");
+  });
+
+  it("does not offer an update when native version and manifest match", async () => {
+    const manifest = {
+      version: "3.2.3",
+      version_code: 56,
+      apkUrl: "https://x/genum-solutions-remote-3.2.3.apk",
+      sizeLabel: "1 MB",
+    };
+    const result = await checkForUpdate(
+      async () => ({ ok: true, json: async () => manifest }) as unknown as Response,
+      "https://x/release.json",
+    );
+    expect(result.status).toBe("up-to-date");
   });
 });
 
