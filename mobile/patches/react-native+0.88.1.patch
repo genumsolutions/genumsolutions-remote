@@ -1,0 +1,12 @@
+diff --git a/node_modules/react-native/package.json b/node_modules/react-native/package.json
+index edd9619..3b70429 100644
+--- a/node_modules/react-native/package.json
++++ b/node_modules/react-native/package.json
+@@ -218,5 +218,6 @@
+         "jsSrcsDir": "src"
+       }
+     ]
+-  }
++  },
++  "types": "types_generated/index.d.ts"
+ }

@@ -70,14 +70,11 @@ const linking = {
         },
       },
       Account: "account",
-      Contact: "contact",
-      About: "about",
       Tools: "tools",
       // The per-car remote screen is registered as `RemoteControl`, not
       // `CarRemote`; its only param is `category` — see RootStackParamList.
       RemoteControl: "car",
       Admin: "admin",
-      OpenTools: "open-tools",
       Legal: "legal/:doc",
       Update: "update",
     },

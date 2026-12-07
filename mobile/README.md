@@ -1,7 +1,7 @@
-# Genum Solutions Mobile App
+# GENUM Solutions Remote — Mobile App
 
-Expo SDK 54 (React Native + TypeScript) Android app for **GENUM SOLUTIONS PVT. LTD.**
-(`com.genumsolutions.app`). The app is **fully native with its own UI/UX** — it is NOT a
+Expo SDK 58 / React Native 0.88.1 (TypeScript) Android app for **GENUM SOLUTIONS PVT. LTD.**
+(`com.genumsolutions.remote`). The app is **fully native with its own UI/UX** — it is NOT a
 WebView mirror of the website. There is no WebView and no `WEBSITE_URL`; the app and the
 website share ONLY the Supabase database (`products`, `services`, `carts`, `orders`,
 `profiles`, `robo_car_modes`, `push_tokens`, `company_info`, `site_content`,

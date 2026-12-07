@@ -127,6 +127,13 @@
       ],
       "expo-status-bar"
     ],
-    "owner": "genumsolutions"
+    "owner": "genumsolutions",
+    "updates": {
+      "url": "https://u.expo.dev/genumsolutions",
+      "fallbackToCacheTimeout": 0
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }
