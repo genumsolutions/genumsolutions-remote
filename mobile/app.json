@@ -28,7 +28,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "androidClientId": "689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt.apps.googleusercontent.com",
+      "iosUrlScheme": "com.googleusercontent.apps.689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt"
     },
     "web": {
       "favicon": "./assets/favicon.png"
