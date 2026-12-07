@@ -189,6 +189,7 @@ jobs:
           # R8 minification is skipped: measured at ~4 min of a ~12 min build,
           # and this is a single ABI that is not shipped to Play, so stripping
           # buys nothing. --no-daemon avoids a dead daemon on the hosted runner.
+          cd android
           ./gradlew assembleRelease --parallel --no-daemon
           ls -l app/build/outputs/apk/release/
 
