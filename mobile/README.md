@@ -131,7 +131,7 @@ through any WebView.
 
 ---
 
-## Device-test checklist (after the 5.2.0 APK is built)
+## Device-test checklist (after the 5.2.1 APK is built)
 
 1. **Fresh install, not an update.** If the old mislabeled APK was installed, uninstall
    `com.genumsolutions.app` copies first. `adb install` must report the new package
@@ -144,7 +144,7 @@ through any WebView.
    sides, switch modes, open device setup/connection, run a deck command, send a
    factory reset from User Preferences.
 5. **Admin:** the console shows only Dashboard / Users / Projects.
-6. **Updates:** the in-app update check reports “up to date” for 5.2.0/104 and refuses
+6. **Updates:** the in-app update check reports “up to date” for 5.2.1/105 and refuses
    to downgrade. The website’s Remote card stays locked until the uploaded manifest
    declares `"package": "com.genumsolutions.remote"`.
 

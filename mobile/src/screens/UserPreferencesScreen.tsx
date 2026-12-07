@@ -50,6 +50,7 @@ import {
   fetchUserCrashReports,
   type UserCrashReport,
 } from "../services/crashReportService";
+import { useAccentColor } from "../theme/accent";
 
 type DraftPair = { key: string; value: string };
 
@@ -62,6 +63,7 @@ function parseValue(raw: string): string | number | boolean {
 }
 
 export function UserPreferencesScreen() {
+  const accent = useAccentColor();
   const { user, isSignedIn, isPro } = useApp();
   const [rows, setRows] = useState<RobotSettingRow[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -283,7 +285,7 @@ export function UserPreferencesScreen() {
       {!isPro ? (
         <View className="mt-5 rounded-2xl border border-line bg-card p-5">
           <View className="flex-row items-center">
-            <Feather name="lock" size={18} color="#1e3a8a" />
+            <Feather name="lock" size={18} color={accent} />
             <Text className="ml-2 text-sm font-bold text-ink">
               A Pro feature
             </Text>
@@ -317,7 +319,7 @@ export function UserPreferencesScreen() {
           {isPro && (
             <View className="mt-5">
               <View className="flex-row items-center gap-1">
-                <Feather name="hard-drive" size={12} color="#1e3a8a" />
+                <Feather name="hard-drive" size={12} color={accent} />
                 <Text className="text-[11px] font-black uppercase tracking-wide text-muted">
                   My projects ({devices.length})
                 </Text>
@@ -338,7 +340,7 @@ export function UserPreferencesScreen() {
 
               {!devicesLoaded ? (
                 <View className="mt-4 items-center">
-                  <ActivityIndicator color="#1e3a8a" />
+                  <ActivityIndicator color={accent} />
                 </View>
               ) : devices.length === 0 ? (
                 <View className="mt-3 rounded-2xl border border-line bg-card p-4">
@@ -535,7 +537,7 @@ export function UserPreferencesScreen() {
             <>
               {!loaded ? (
                 <View className="mt-8 items-center">
-                  <ActivityIndicator color="#1e3a8a" />
+                  <ActivityIndicator color={accent} />
                 </View>
               ) : rows.length === 0 ? (
                 <View className="mt-5 rounded-2xl border border-line bg-card p-5">

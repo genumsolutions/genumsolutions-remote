@@ -12,6 +12,7 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useAccentColor } from "../theme/accent";
 
 /** Compact page-number window: 1 … c-1 c c+1 … n (ellipses where skipped). */
 export function pageWindow(current: number, total: number): (number | "…")[] {
@@ -39,6 +40,7 @@ export function PagePager({
   label?: string;
   totalItems?: number;
 }) {
+  const accent = useAccentColor();
   if (totalPages <= 1) return null;
   return (
     <View className="mt-1 px-4">
@@ -49,7 +51,7 @@ export function PagePager({
           accessibilityLabel="Previous page"
           className="h-10 w-10 items-center justify-center rounded-full border border-line bg-card disabled:opacity-40"
         >
-          <Feather name="chevron-left" size={18} color="#1e3a8a" />
+          <Feather name="chevron-left" size={18} color={accent} />
         </Pressable>
         <View className="flex-1 flex-row flex-wrap items-center justify-center gap-1 px-2">
           {pageWindow(page, totalPages).map((entry, i) =>
@@ -85,7 +87,7 @@ export function PagePager({
           accessibilityLabel="Next page"
           className="h-10 w-10 items-center justify-center rounded-full border border-line bg-card disabled:opacity-40"
         >
-          <Feather name="chevron-right" size={18} color="#1e3a8a" />
+          <Feather name="chevron-right" size={18} color={accent} />
         </Pressable>
       </View>
       <Text className="mt-1 text-center text-xs font-bold text-muted">

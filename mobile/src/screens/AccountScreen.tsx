@@ -16,8 +16,10 @@ import { useApp } from "../context/AppContext";
 import { updateProfile } from "../services/orderService";
 import { logger } from "../services/logger";
 import DeviceGarageCard from "../components/tools/DeviceGarageCard";
+import { useAccentColor } from "../theme/accent";
 
 export function AccountScreen() {
+  const accent = useAccentColor();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {
@@ -153,7 +155,7 @@ export function AccountScreen() {
             className="mt-4 flex-row items-center gap-3 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy/10">
-              <Feather name="shield" size={18} color="#1e3a8a" />
+              <Feather name="shield" size={18} color={accent} />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="font-bold text-ink">Admin dashboard</Text>
@@ -261,7 +263,7 @@ export function AccountScreen() {
             accessibilityLabel="Open user preferences"
             className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3"
           >
-            <Feather name="sliders" size={15} color="#1e3a8a" />
+            <Feather name="sliders" size={15} color={accent} />
             <Text className="text-xs font-bold text-navy">Preferences</Text>
           </Pressable>
           <Pressable
@@ -270,7 +272,7 @@ export function AccountScreen() {
             accessibilityLabel="Check for app updates"
             className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3"
           >
-            <Feather name="download" size={15} color="#1e3a8a" />
+            <Feather name="download" size={15} color={accent} />
             <Text className="text-xs font-bold text-navy">App updates</Text>
           </Pressable>
         </View>

@@ -51,6 +51,7 @@ import {
   DECK_OPEN_DEBOUNCE_MS,
   queueDeckOpen,
 } from "../components/tools/toolsScreenFlow";
+import { useAccentColor } from "../theme/accent";
 
 type Route = RouteProp<RootStackParamList, "Tools">;
 
@@ -123,6 +124,7 @@ const CAPABILITY_LABELS: Record<string, string> = {
 };
 
 export function ToolsScreen() {
+  const accent = useAccentColor();
   const route = useRoute<Route>();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -356,7 +358,7 @@ export function ToolsScreen() {
                       <Feather
                         name={CATEGORY_ICONS[c.slug] ?? "box"}
                         size={13}
-                        color={active ? "#fff" : "#1e3a8a"}
+                        color={active ? "#fff" : accent}
                       />
                       <Text
                         numberOfLines={1}
@@ -382,7 +384,7 @@ export function ToolsScreen() {
               <Feather
                 name={CATEGORY_ICONS[category.slug] ?? "box"}
                 size={18}
-                color="#1e3a8a"
+                color={accent}
               />
             </View>
             <View className="ml-3 min-w-0 flex-1">

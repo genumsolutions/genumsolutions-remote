@@ -19,10 +19,12 @@ import {
   type BiometricsSupport,
 } from "../services/biometricsService";
 import { loadHapticsPref, setHapticsEnabled } from "../services/hapticsService";
+import { useAccentColor } from "../theme/accent";
 
 type IconName = ComponentProps<typeof Feather>["name"];
 
 export function MenuScreen() {
+  const accent = useAccentColor();
   const navigation = useNavigation<any>();
   const { isStaff, themeMode, setThemeMode, refreshProfile } = useApp();
 
@@ -125,7 +127,7 @@ export function MenuScreen() {
                 setHapticsOn(on);
                 void setHapticsEnabled(on);
               }}
-              trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+              trackColor={{ false: "#cbd5e1", true: accent }}
               thumbColor="#ffffff"
               accessibilityLabel="Toggle haptic feedback"
             />
@@ -148,7 +150,7 @@ export function MenuScreen() {
                 value={bioOn && Boolean(bioSupport?.supported)}
                 disabled={bioBusy || Boolean(bioSupport && !bioSupport.supported)}
                 onValueChange={(on) => void toggleBiometrics(on)}
-                trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+                trackColor={{ false: "#cbd5e1", true: accent }}
                 thumbColor="#ffffff"
                 accessibilityLabel="Toggle biometric admin lock"
               />

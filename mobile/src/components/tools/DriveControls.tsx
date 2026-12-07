@@ -35,6 +35,7 @@ import {
   quantizeSpeedToStep,
 } from "../../services/carProtocol";
 import { feedbackTap } from "../../services/hapticsService";
+import { useAccentColor } from "../../theme/accent";
 
 type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -93,6 +94,7 @@ function DpadCell({
   active: boolean;
   enabled: boolean;
 }) {
+  const accent = useAccentColor();
   return (
     <View
       pointerEvents="none"
@@ -108,7 +110,7 @@ function DpadCell({
       <Feather
         name={icon}
         size={22}
-        color={active ? "#fff" : enabled ? "#1e3a8a" : "rgba(100,116,139,0.6)"}
+        color={active ? "#fff" : enabled ? accent : "rgba(100,116,139,0.6)"}
       />
     </View>
   );
@@ -905,6 +907,7 @@ export function DriveControls({
   onNavInput,
   telemetrySlot,
 }: DriveControlsProps & { safetyLimits?: SafetyLimits }) {
+  const accent = useAccentColor();
   const limits = safetyLimits ?? DEFAULT_LIMITS;
   const showSpeed =
     activeMode.controls.includes("drive-tank") ||
@@ -1058,7 +1061,7 @@ export function DriveControls({
                 disabled={!canControl}
                 className="flex-row items-center gap-2 rounded-full bg-slate-200 px-6 py-3 disabled:opacity-40"
               >
-                <Feather name="stop-circle" size={16} color="#1e3a8a" />
+                <Feather name="stop-circle" size={16} color={accent} />
                 <Text className="text-sm font-black text-navy">Stop</Text>
               </Pressable>
             </View>
@@ -1084,9 +1087,9 @@ export function DriveControls({
             step={SPEED_STEP}
             onValueChange={(v: number) => onSpeed(clampSpeed(v, limits))}
             disabled={!canControl}
-            minimumTrackTintColor="#1e3a8a"
+            minimumTrackTintColor={accent}
             maximumTrackTintColor="#cbd5e1"
-            thumbTintColor="#1e3a8a"
+            thumbTintColor={accent}
           />
           <View className="mt-1 flex-row items-center justify-center gap-3">
             <MiniStepperBtn
@@ -1139,9 +1142,9 @@ export function DriveControls({
                 step={p.step}
                 onValueChange={(v: number) => onPid(p.key, v)}
                 disabled={!canControl}
-                minimumTrackTintColor="#1e3a8a"
+                minimumTrackTintColor={accent}
                 maximumTrackTintColor="#cbd5e1"
-                thumbTintColor="#1e3a8a"
+                thumbTintColor={accent}
               />
               <Text className="mt-1 text-right font-mono text-sm text-navy">
                 {p.key === "off"
@@ -1194,6 +1197,7 @@ function MiniStepperBtn({
   disabled: boolean;
   icon: "minus" | "plus";
 }) {
+  const accent = useAccentColor();
   return (
     <Pressable
       onPress={onPress}
@@ -1201,7 +1205,7 @@ function MiniStepperBtn({
       accessibilityRole="button"
       className="h-9 w-9 items-center justify-center rounded-full border border-line bg-card shadow-sm disabled:opacity-40"
     >
-      <Feather name={icon} size={16} color="#1e3a8a" />
+      <Feather name={icon} size={16} color={accent} />
     </Pressable>
   );
 }

@@ -16,6 +16,7 @@ import { Feather } from "@expo/vector-icons";
 import type { DevicePrefs } from "./types";
 import type { ProfileSyncState } from "../../services/carProfileService";
 import type { CarLogRow } from "./carLogModel";
+import { useAccentColor } from "../../theme/accent";
 
 /** P7: the viewer's per-car log facts, already merged/scoped by the hub. */
 export type CarLogView = {
@@ -104,6 +105,7 @@ function CarLogDisclosure({
   clearCarLog?: () => void;
   confirmClearCarLog?: boolean;
 }) {
+  const accent = useAccentColor();
   if (!onRefresh && !log) return null;
   return (
     <View
@@ -119,7 +121,7 @@ function CarLogDisclosure({
           <Feather
             name="refresh-cw"
             size={12}
-            color="#1e3a8a"
+            color={accent}
             onPress={onRefresh}
             accessibilityLabel="Refresh the car's event log"
             testID="car-log-refresh"
@@ -219,6 +221,7 @@ export function CarProfileCard({
   onClearCarLog,
   confirmClearCarLog,
 }: CarProfileCardProps) {
+  const accent = useAccentColor();
   const showAutoJoin =
     autoJoinRouter !== undefined && setAutoJoinRouter !== undefined;
   const routers = savedPrefs?.savedRouters ?? [];
@@ -230,7 +233,7 @@ export function CarProfileCard({
   return (
     <View className="mt-3 rounded-xl border border-line bg-surface p-4">
       <View className="flex-row items-center gap-1">
-        <Feather name="tag" size={12} color="#1e3a8a" />
+        <Feather name="tag" size={12} color={accent} />
         <Text className="text-xs font-bold uppercase tracking-wide text-muted">
           Car profile
         </Text>
@@ -419,7 +422,7 @@ export function CarProfileCard({
               setAutoJoinRouter(v);
             }}
             disabled={!profileKey}
-            trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+            trackColor={{ true: accent, false: "#e2e8f0" }}
           />
         </View>
       )}

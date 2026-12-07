@@ -19,6 +19,7 @@ import type {
   DeckValueTile,
 } from "./deckkit";
 import type { SensorData } from "../types";
+import { useAccentColor } from "../../../theme/accent";
 
 /** One card of the deck — same borders/spacing as the robocar deck's
     cards (design rule 1).
@@ -59,6 +60,7 @@ export function DeckSwitch({
   canControl: boolean;
   onToggle: (relayIndex: number) => void;
 }) {
+  const accent = useAccentColor();
   return (
     <View className="flex-row items-center justify-between gap-2 border-b border-line px-1 py-2 last:border-b-0">
       <View className="min-w-0 flex-row items-center gap-2">
@@ -74,7 +76,7 @@ export function DeckSwitch({
         value={on}
         onValueChange={() => onToggle(tile.relayIndex)}
         disabled={!canControl}
-        trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+        trackColor={{ false: "#cbd5e1", true: accent }}
         thumbColor="#ffffff"
         accessibilityLabel={`Toggle ${tile.label}`}
       />

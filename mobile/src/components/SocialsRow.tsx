@@ -18,6 +18,7 @@ import { Feather } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import type { Company } from "../config/company";
 import { socialLinks } from "../config/socials";
+import { useAccentColor } from "../theme/accent";
 
 type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -31,6 +32,7 @@ const CHIP_ICONS: Record<string, IconName> = {
 };
 
 export function SocialsRow({ company }: { company: Company }) {
+  const accent = useAccentColor();
   const links = socialLinks(company);
   if (links.length === 0) return null;
 
@@ -48,7 +50,7 @@ export function SocialsRow({ company }: { company: Company }) {
           <Feather
             name={CHIP_ICONS[link.key] ?? "external-link"}
             size={13}
-            color="#1e3a8a"
+            color={accent}
           />
           <Text className="text-[11px] font-black uppercase tracking-wide text-navy">
             {link.label}

@@ -191,6 +191,7 @@ import {
 import { feedbackTap } from "../services/hapticsService";
 
 import type { SafetyLimits } from "../components/tools/types";
+import { useAccentColor } from "../theme/accent";
 
 
 
@@ -444,6 +445,7 @@ function ValueStrip({
 
 }) {
 
+  const accent = useAccentColor();
   return (
 
     <View
@@ -482,7 +484,7 @@ function ValueStrip({
 
         disabled={!canControl || locked}
 
-        minimumTrackTintColor={highlight ? "#1e3a8a" : "#60a5fa"}
+        minimumTrackTintColor={highlight ? accent : "#60a5fa"}
 
         maximumTrackTintColor={
 
@@ -498,7 +500,7 @@ function ValueStrip({
 
         }
 
-        thumbTintColor={highlight ? "#1e3a8a" : "#3b82f6"}
+        thumbTintColor={highlight ? accent : "#3b82f6"}
 
         style={{ flex: 1, height: 28 }}
 
@@ -539,6 +541,7 @@ function ValueStrip({
 
 
 export function RemoteControlScreen({ navigation }: Props) {
+  const accent = useAccentColor();
   const route = useRoute<Route>();
   const routeCategory = route.params?.category;
   const hub = useControlHub(routeCategory);
@@ -2977,7 +2980,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                   disabled={!linked}
 
-                  trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+                  trackColor={{ false: "#cbd5e1", true: accent }}
 
                   thumbColor="#ffffff"
 
@@ -3033,7 +3036,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                   disabled={!linked}
 
-                  trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
+                  trackColor={{ false: "#cbd5e1", true: accent }}
 
                   thumbColor="#ffffff"
 

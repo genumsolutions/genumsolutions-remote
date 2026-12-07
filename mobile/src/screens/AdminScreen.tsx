@@ -212,6 +212,7 @@ export function AdminScreen() {
 }
 
 function AdminConsole() {
+  const accent = useAccentColor();
   const { isAdmin, isOwner, signOut, user: currentUser } = useApp();
   // Staff can operate every admin panel except deletions; isAdmin means
   // admin+owner (deletion rights). Only the sole owner may delete users
@@ -1744,9 +1745,9 @@ function AdminConsole() {
             className="h-9 w-9 items-center justify-center rounded-full border border-line"
           >
             {loading ? (
-              <ActivityIndicator size="small" color="#1e3a8a" />
+              <ActivityIndicator size="small" color={accent} />
             ) : (
-              <Feather name="refresh-cw" size={13} color="#1e3a8a" />
+              <Feather name="refresh-cw" size={13} color={accent} />
             )}
           </Pressable>
         </View>
@@ -1979,10 +1980,11 @@ function DashboardTab({
   analytics: AdminAnalytics | null;
   onOpenOrders: () => void;
 }) {
+  const accent = useAccentColor();
   if (!stats) {
     return (
       <View className="flex-1 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#1e3a8a" />
+        <ActivityIndicator size="large" color={accent} />
       </View>
     );
   }
@@ -2089,7 +2091,7 @@ function DashboardTab({
                   style={{
                     flex: 1,
                     height: Math.max((d.count / max) * 110, 2),
-                    backgroundColor: "#1e3a8a",
+                    backgroundColor: accent,
                     marginHorizontal: 1,
                   }}
                 />
@@ -2524,6 +2526,7 @@ function ProductsTab({
 // Remote Controller) so staff filing a new project on the app picks from the
 // same buckets the public /projects page filters on (wheeled / smart / drone).
 import { PROJECT_CATEGORIES } from "../config/project-catalog";
+import { useAccentColor } from "../theme/accent";
 
 function ProjectTab({
   title,
@@ -3464,6 +3467,7 @@ function ProductEditor({
 }) {
   // 2026-11-14: full-size preview of an imported photo. Imported images are
   // 64–80px thumbnails; staff could not tell a correct model from a wrong one.
+  const accent = useAccentColor();
   const [imagePreview, setImagePreview] = useState<{
     uri: string;
     label: string;
@@ -3955,7 +3959,7 @@ function ProductEditor({
             <Switch
               value={product.active}
               onValueChange={(active) => patch({ active })}
-              trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+              trackColor={{ true: accent, false: "#e2e8f0" }}
             />
           </View>
 
@@ -4195,6 +4199,7 @@ function ServiceEditor({
   categoryOptions: string[];
   saving?: boolean;
 }) {
+  const accent = useAccentColor();
   function patch(patchPart: Partial<AdminService>) {
     onChange({ ...service, ...patchPart });
   }
@@ -4282,7 +4287,7 @@ function ServiceEditor({
           <Switch
             value={service.active}
             onValueChange={(active) => patch({ active })}
-            trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+            trackColor={{ true: accent, false: "#e2e8f0" }}
           />
         </View>
         <View className="flex-row gap-3">
@@ -5215,6 +5220,7 @@ function JournalTab({
   onCancel: () => void;
   saving: boolean;
 }) {
+  const accent = useAccentColor();
   const [preview, setPreview] = useState<AdminJournalPost | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   React.useEffect(() => {
@@ -5295,7 +5301,7 @@ function JournalTab({
               <Switch
                 value={active}
                 onValueChange={onActiveChange}
-                trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+                trackColor={{ true: accent, false: "#e2e8f0" }}
               />
             </View>
             <TextInput
@@ -5400,13 +5406,14 @@ function FinanceTab({
   stats: DashboardStats | null;
   orders: AdminOrder[];
 }) {
+  const accent = useAccentColor();
   const [section, setSection] = useState<
     "Overview" | "Transactions" | "Payments"
   >("Overview");
   if (!stats) {
     return (
       <View className="flex-1 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#1e3a8a" />
+        <ActivityIndicator size="large" color={accent} />
       </View>
     );
   }
@@ -5913,6 +5920,7 @@ function SystemLogsTab({
   onDeleteLog: (row: AdminAppLog) => void;
   canDelete: boolean;
 }) {
+  const accent = useAccentColor();
   return (
     <ScrollView
       className="flex-1"
@@ -6028,7 +6036,7 @@ function SystemLogsTab({
                     ? "#dc2626"
                     : row.level === "warn"
                       ? "#d97706"
-                      : "#1e3a8a",
+                      : accent,
               }}
             >
               <View className="flex-row items-center gap-2">
@@ -6797,6 +6805,7 @@ function TrainingProgramsManager({
   inputClass: string;
   onEditingChange: (v: boolean) => void;
 }) {
+  const accent = useAccentColor();
   const [editing, setEditing] = useState<AdminTrainingProgram | null>(null);
   const [preview, setPreview] = useState<AdminTrainingProgram | null>(null);
   useEffect(() => {
@@ -6895,7 +6904,7 @@ function TrainingProgramsManager({
             <Switch
               value={editing.active}
               onValueChange={(active) => patch({ active })}
-              trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+              trackColor={{ true: accent, false: "#e2e8f0" }}
             />
           </View>
           <View className="flex-row gap-2">
@@ -7046,6 +7055,7 @@ function PilotCostManager({
   inputClass: string;
   onEditingChange: (v: boolean) => void;
 }) {
+  const accent = useAccentColor();
   const [editing, setEditing] = useState<AdminPilotCostLine | null>(null);
   const [preview, setPreview] = useState<AdminPilotCostLine | null>(null);
   useEffect(() => {
@@ -7115,7 +7125,7 @@ function PilotCostManager({
             <Switch
               value={editing.active}
               onValueChange={(active) => patch({ active })}
-              trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+              trackColor={{ true: accent, false: "#e2e8f0" }}
             />
           </View>
           <View className="flex-row gap-2">
@@ -7261,6 +7271,7 @@ function CurriculumManager({
   inputClass: string;
   onEditingChange: (v: boolean) => void;
 }) {
+  const accent = useAccentColor();
   const [editing, setEditing] = useState<AdminCurriculumHighlight | null>(null);
   const [preview, setPreview] = useState<AdminCurriculumHighlight | null>(null);
   useEffect(() => {
@@ -7327,7 +7338,7 @@ function CurriculumManager({
             <Switch
               value={editing.active}
               onValueChange={(active) => patch({ active })}
-              trackColor={{ true: "#1e3a8a", false: "#e2e8f0" }}
+              trackColor={{ true: accent, false: "#e2e8f0" }}
             />
           </View>
           <View className="flex-row gap-2">

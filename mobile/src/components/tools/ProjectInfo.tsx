@@ -16,6 +16,7 @@ import { isCarModeBuilt, LOCAL_CAR_MODES } from "../../config/roboCarCatalog";
 import type { ProjectCategory } from "../../config/project-catalog";
 import { getProjectCategory } from "../../config/project-catalog";
 import { company } from "../../config/company";
+import { useAccentColor } from "../../theme/accent";
 
 // Folder-derived human project names for the shipped fleet cars (DEVICE-ROUND-3 §2.7).
 // Tokens map 1:N — multiple modes share the same physical car.
@@ -67,6 +68,7 @@ export function ProjectInfo({
 }) {
   // Connections-Hub round: the About card is OPEN by default (owner ⑧) so the
   // per-method teaching below it is seen, not discovered.
+  const accent = useAccentColor();
   const [expanded, setExpanded] = useState(true);
   const category = getProjectCategory(categorySlug);
   const isRobocar = categorySlug === "robocar";
@@ -87,7 +89,7 @@ export function ProjectInfo({
         className="flex-row items-center justify-between"
       >
         <View className="flex-row items-center gap-2">
-          <Feather name="package" size={14} color="#1e3a8a" />
+          <Feather name="package" size={14} color={accent} />
           <Text className="text-xs font-black uppercase tracking-widest text-navy">
             About this project
           </Text>
