@@ -132,7 +132,8 @@
     "owner": "genumsolutions",
     "updates": {
       "url": "https://u.expo.dev/genumsolutions-remote",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": false
     },
     "runtimeVersion": {
       "policy": "appVersion"
