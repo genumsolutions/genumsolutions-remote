@@ -70,7 +70,6 @@ import {
   sortRemoteModes,
 } from "../../config/roboCarCatalog";
 import { getCarModes } from "../../services/carModeService";
-import { PROJECT_CATEGORIES } from "../../config/project-catalog";
 import {
   DRIVE_CMD_MIN_INTERVAL_MS,
   TELEMETRY_FLUSH_MS,
@@ -1488,8 +1487,6 @@ export function useControlHub(routeCategory?: string) {
   useEffect(() => {
     if (
       resolvedCategory &&
-      PROJECT_CATEGORIES.some((c) => c.slug === resolvedCategory)
-    ) {
       setActiveCategory(resolvedCategory);
     }
   }, [resolvedCategory]);
