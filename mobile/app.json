@@ -3,7 +3,7 @@
     "name": "GENUM Solutions Remote",
     "slug": "genum-solutions-remote",
     "scheme": "genumsolutionsremote",
-    "version": "5.1.0",
+    "version": "5.2.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.genumsolutions.remote",
-      "versionCode": 103,
+      "versionCode": 104,
       "permissions": [
         "BLUETOOTH_SCAN",
         "BLUETOOTH_CONNECT",
@@ -28,9 +28,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "resize",
-      "androidClientId": "689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt.apps.googleusercontent.com",
-      "iosUrlScheme": "com.googleusercontent.apps.689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt"
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -136,9 +134,9 @@
       }
     },
     "updates": {
-      "url": "https://u.expo.dev/genumsolutions-remote",
+      "url": "https://u.expo.dev/ca6b0a62-3d8a-41e3-b3e2-6c3f1a7d9b8e",
       "fallbackToCacheTimeout": 0,
-      "checkAutomatically": false
+      "checkAutomatically": "NEVER"
     },
     "runtimeVersion": {
       "policy": "appVersion"

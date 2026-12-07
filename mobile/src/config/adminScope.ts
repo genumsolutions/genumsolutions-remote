@@ -21,8 +21,11 @@ import type { AdminTab } from "./adminTabs";
  * dashboard. Catalogue, orders and storefront content belong to
  * genumsolutions-shop.
  */
-export const ADMIN_SCOPE_TABS = ["Dashboard", "Users"] as const satisfies
-  readonly AdminTab[];
+export const ADMIN_SCOPE_TABS = [
+  "Dashboard",
+  "Users",
+  "Projects",
+] as const satisfies readonly AdminTab[];
 
 export type AdminScopeTab = (typeof ADMIN_SCOPE_TABS)[number];
 

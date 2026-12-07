@@ -52,21 +52,23 @@ type TabKey = keyof MainTabParamList;
 // There are ZERO such call sites left in src, and Cart is not in TAB_ORDER
 // below, so nothing was keeping it mounted. The text described behaviour that
 // no longer existed.
-// Split (2026-12-06): the remote app's bottom nav is Home / Control / Menu.
-// The storefront tabs (3D Products, Electronic Products) live in
-// genumsolutions-shop.
-const TAB_ORDER: TabKey[] = ["Home", "Control", "Menu"];
+// Remote app bottom nav (owner 2026-12-07): Home / Projects / User
+// Preferences / Menu. "Projects" is the control-deck hub; storefront tabs live
+// in genumsolutions-shop.
+const TAB_ORDER: TabKey[] = ["Home", "Projects", "UserPreferences", "Menu"];
 
 type IconName = ComponentProps<typeof Feather>["name"];
 // Bottom-strip labels (U-44): the tabs are named like the customer website.
 const TAB_LABELS: Record<TabKey, string> = {
   Home: "Home",
-  Control: "Control",
+  Projects: "Projects",
+  UserPreferences: "Preferences",
   Menu: "Menu",
 };
 const TAB_ICONS: Record<TabKey, IconName> = {
   Home: "home",
-  Control: "cpu",
+  Projects: "layers",
+  UserPreferences: "sliders",
   Menu: "menu",
 };
 
@@ -167,7 +169,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
   );
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-surface">
       <BrandHeader />
       <PagerView
         ref={pagerRef}
@@ -179,7 +181,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
         {TAB_ORDER.map((key) => {
           const Screen = screens[key];
           return (
-            <View key={key} className="flex-1 bg-white">
+            <View key={key} className="flex-1 bg-surface">
               <Screen />
             </View>
           );
@@ -188,11 +190,11 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
 
       <View
         style={{ paddingBottom: insets.bottom }}
-        className="flex-row items-center border-t border-line bg-white px-2 pt-1.5"
+        className="flex-row items-center border-t border-line bg-card px-2 pt-1.5"
       >
         {TAB_ORDER.map((key) => {
           const active = key === page;
-          const color = active ? "#1e3a8a" : "#64748b";
+          const color = active ? "#22d3ee" : "#64748b";
           return (
             <Pressable
               key={key}
@@ -203,11 +205,11 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
               className="flex-1 items-center justify-center py-1"
             >
               <View
-                className={`items-center rounded-2xl px-5 pb-1.5 pt-2 ${active ? "bg-navy/10" : ""}`}
+                className={`items-center rounded-2xl px-4 pb-1.5 pt-2 ${active ? "bg-navy/20" : ""}`}
               >
                 <Feather name={TAB_ICONS[key]} size={21} color={color} />
                 <Text
-                  className={`mt-1 text-[10px] font-bold ${active ? "text-navy" : "text-slate-500"}`}
+                  className={`mt-1 text-[10px] font-bold ${active ? "text-navy" : "text-muted"}`}
                 >
                   {TAB_LABELS[key]}
                 </Text>

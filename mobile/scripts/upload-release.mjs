@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSupabaseEnv } from "./supabase-env.mjs";
+import { verifyApkIdentity } from "./apk-identity.mjs";
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -180,6 +181,17 @@ async function main() {
   }
   if (!existsSync(apkPath)) throw new Error(`APK not found: ${apkPath}`);
 
+  // Refuse to publish a file that is not this app. The 2026-12-07 incident
+  // uploaded the original com.genumsolutions.app build as the remote APK, so
+  // Android offered it as an UPDATE of the original app and kept its icon.
+  verifyApkIdentity(apkPath, {
+    packageName: expo.android?.package,
+    versionName: VERSION,
+  });
+  console.log(
+    `APK identity verified: ${expo.android?.package} v${VERSION} (build ${VERSION_CODE})`,
+  );
+
   await ensureBucket(url, serviceKey);
 
   const body = readFileSync(apkPath);
@@ -245,6 +257,10 @@ async function main() {
     {
       version: VERSION,
       version_code: VERSION_CODE,
+      // Identity of the artefact. The website only offers the remote download
+      // when this matches the remote package, so a renamed original APK can
+      // never be advertised as the remote app again.
+      package: expo.android?.package,
       apkUrl: versionedUrl,
       latestApkUrl: publicUrl,
       size_mb: actualSizeMb,

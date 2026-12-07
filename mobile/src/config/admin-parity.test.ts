@@ -2,14 +2,20 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ADMIN_TAB_HINTS, ADMIN_TABS } from "./adminTabs";
+import { ADMIN_SCOPE_TABS } from "./adminScope";
 
 // =====================================================================
 // Admin-surface parity guard (was "ARCHITECTURE.md B-6"; that spec is NOT in
-// the repo). The website AdminPanel
-// and the app AdminScreen must expose the SAME tab inventory, in the SAME
-// order. The website's canonical list lives in
-// `components/admin/admin-types.ts` (TABS); the app's in
+// the repo). The website AdminPanel and the app AdminScreen must expose the
+// SAME canonical tab inventory, in the SAME order. The website's canonical
+// list lives in `components/admin/admin-types.ts` (TABS); the app's in
 // `src/config/adminTabs.ts`. Change both + both tests together.
+//
+// SPLIT (2026-12-06): the canonical inventory is shared WHOLE-FILE by
+// genumsolutions-app, genumsolutions-shop and genumsolutions-remote — do not
+// narrow it per app. What differs per app is `config/adminScope.ts`, which
+// selects the tabs that app renders. This test therefore pins the canonical
+// 8 tabs and separately proves the remote scope is a subset of it.
 // =====================================================================
 
 /**
@@ -36,20 +42,20 @@ function readHints(
 }
 
 describe("admin tab inventory (website <-> app mirror, B-6)", () => {
-  it("exposes the 3 remote admin tabs in the canonical order", () => {
-    // Remote app admin console: dashboard and fleet control
-    // (Orders, Electronic Products, 3D Products, Content belong to shop app)
+  it("exposes the canonical 8 tabs in order", () => {
     expect(ADMIN_TABS).toEqual([
       "Dashboard",
-      "Users",
+      "Orders",
+      "Electronic Products",
+      "3D Products",
       "Projects",
+      "Content",
+      "Users",
+      "Settings",
     ]);
   });
 
   it("matches the website AdminPanel TABS list (read from the sibling repo)", () => {
-    // Note: website has 8 tabs (full storefront), remote app has 3 tabs
-    // (Dashboard, Users, Projects) — they differ by design since remote
-    // is a control-only app and shop is the storefront
     const websitePath = resolve(
       __dirname,
       "../../../../genumsolutions-website/components/admin/admin-types.ts",
@@ -68,14 +74,21 @@ describe("admin tab inventory (website <-> app mirror, B-6)", () => {
       // website's literals double-quoted.
       .map((s) => s.trim().replace(/^["']|["']$/g, ""))
       .filter(Boolean);
-    // Remote app has 3 tabs; website has 8 — they differ by design
-    expect(webTabs.length).toBeGreaterThanOrEqual(3);
+    expect(webTabs).toEqual([...ADMIN_TABS]);
+  });
+
+  it("renders only the scoped tabs, and every scoped tab is canonical", () => {
+    for (const tab of ADMIN_SCOPE_TABS) {
+      expect(ADMIN_TABS as readonly string[]).toContain(tab);
+    }
+    // The remote console owns the fleet/control side, not the storefront.
+    expect([...ADMIN_SCOPE_TABS]).toEqual(["Dashboard", "Users", "Projects"]);
   });
 
   it("is reflected verbatim in the app AdminScreen tab strip", () => {
     const screenPath = resolve(__dirname, "../screens/AdminScreen.tsx");
     const source = readFileSync(screenPath, "utf8");
-    for (const tab of ADMIN_TABS) {
+    for (const tab of ADMIN_SCOPE_TABS) {
       // Quote-agnostic: prettier may render literals with ' or " — the
       // contract is the tab string itself, not the surrounding quote style.
       const singleQuoted = source.includes(`'${tab}'`);
@@ -90,8 +103,7 @@ describe("admin tab inventory (website <-> app mirror, B-6)", () => {
   // U-UI1 (2026-11-09): the per-tab description is shared console copy now —
   // the app renders ADMIN_TAB_HINTS under the strip and the website renders the
   // same sentences from TAB_HINTS. Guard coverage and cross-repo equality.
-  it("describes every tab with the same sentences the website uses", () => {
-    // Remote app has 3 hints matching 3 tabs; website has 8 hints matching 8 tabs
+  it("describes every canonical tab with the same sentences the website uses", () => {
     expect(Object.keys(ADMIN_TAB_HINTS).sort()).toEqual([...ADMIN_TABS].sort());
     for (const [tab, hint] of Object.entries(ADMIN_TAB_HINTS))
       expect(hint.length, `empty hint for ${tab}`).toBeGreaterThan(10);
@@ -102,7 +114,6 @@ describe("admin tab inventory (website <-> app mirror, B-6)", () => {
     );
     if (!existsSync(websitePath)) return; // website repo absent (CI layout)
     const webHints = readHints(readFileSync(websitePath, "utf8"), "TAB_HINTS");
-    // Remote has 3 hints; website has 8 — they differ by design
-    expect(Object.keys(webHints).length).toBeGreaterThanOrEqual(3);
+    expect(webHints).toEqual(ADMIN_TAB_HINTS);
   });
 });

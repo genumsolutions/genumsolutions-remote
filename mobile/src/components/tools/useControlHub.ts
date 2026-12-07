@@ -1485,11 +1485,10 @@ export function useControlHub(routeCategory?: string) {
 
   // Set category from route params
   useEffect(() => {
-    if (
-      resolvedCategory &&
+    if (resolvedCategory) {
       setActiveCategory(resolvedCategory);
     }
-  }, [resolvedCategory]);
+  }, [resolvedCategory, setActiveCategory]);
 
   // Show connection message for a few seconds, then clear
   const showConnectionMessage = useCallback(

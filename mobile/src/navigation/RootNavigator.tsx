@@ -70,7 +70,8 @@ function MainTabs() {
     <MainTabPager
       screens={{
         Home: HomeScreenSafe,
-        Control: ToolsScreenSafe,
+        Projects: ToolsScreenSafe,
+        UserPreferences: UserPreferencesScreenSafe,
         Menu: MenuScreenSafe,
       }}
     />

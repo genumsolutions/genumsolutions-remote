@@ -13,6 +13,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import type { CarMode } from "../../config/roboCarCatalog";
 import { isCarModeBuilt, LOCAL_CAR_MODES } from "../../config/roboCarCatalog";
+import type { ProjectCategory } from "../../config/project-catalog";
+import { getProjectCategory } from "../../config/project-catalog";
 import { company } from "../../config/company";
 
 // Folder-derived human project names for the shipped fleet cars (DEVICE-ROUND-3 §2.7).
@@ -64,6 +66,9 @@ export function ProjectInfo({
   categorySlug: string;
 }) {
   // Connections-Hub round: the About card is OPEN by default (owner ⑧) so the
+  // per-method teaching below it is seen, not discovered.
+  const [expanded, setExpanded] = useState(true);
+  const category = getProjectCategory(categorySlug);
   const isRobocar = categorySlug === "robocar";
 
   // For robocar: 9-mode tab strip with the active mode pre-selected

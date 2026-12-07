@@ -5,10 +5,49 @@ and connection (Bluetooth, Wi-Fi, car hotspot), the control panel with its
 per-project decks, the full-screen remote, per-robot preference profiles and the
 fleet-side admin console.
 
-This repository was split out of `genumsolutions-app` on 2026-12-06. The
-storefront half lives in [`genumsolutions-shop`](https://github.com/genumsolutions/genumsolutions-shop).
-Both apps are independent natively-installed APKs that share **one** Supabase
+This repository was split out of the original `genumsolutions-app` on
+2026-12-06. The storefront half lives in
+[`genumsolutions-shop`](https://github.com/genumsolutions/genumsolutions-shop).
+Both new apps are independent natively-installed APKs that share **one** Supabase
 project — they never call each other directly.
+
+## Project status and direction (owner decision, 2026-12-07)
+
+- `genumsolutions-app` is the **original, working, live** app (linked to the shared
+  Supabase database and website). It is now the **reference implementation only**:
+  no new development happens there.
+- `genumsolutions-remote` and `genumsolutions-shop` were created **from the original
+  app's source/UI** to split its functions into two parts, so each can be upgraded
+  and released independently. They are **two new, different apps with their own new
+  sources** — not branches, forks or views of the original.
+- **This remote app is the active development target.** It owns its own version,
+  `versionCode`, EAS project, APK and `release-remote.json`. Nothing is synced back to
+  or from the original app or the shop app.
+- The remote app keeps only control concerns (device link, control panel/decks,
+  remote, robot profiles, fleet admin). Storefront/catalogue/orders code belongs to
+  the shop app and is not developed here.
+
+> The shared-looking files under `mobile/src` (context, admin console, auth spine) are
+> a **snapshot copy made at split time**, kept so this repo builds standalone. They are
+> now owned by this repo; edit them here.
+
+### Known device-testing blocker (2026-12-07)
+
+The published `genum-solutions-remote-5.1.0.apk` is **not this app**. Its
+`AndroidManifest.xml` declares `com.genumsolutions.app` / versionName `5.0.1` — the
+original all-in-one build — so Android offers it as an **update of the original app**
+and keeps the original icon. The remote source identity is already correct
+(`com.genumsolutions.remote`, version 5.1.0, build 103) and `assets/icon.png` is a
+distinct remote icon; the fault is the uploaded artifact, not app.json.
+
+- Rebuild the APK from this repo and publish it; it will install as a separate app.
+- `scripts/upload-release.mjs` now runs `scripts/apk-identity.mjs` first and **refuses
+to upload** any APK whose manifest package/versionName does not match `app.json`
+(including the original `com.genumsolutions.app` package).
+- The website's `/app` page no longer offers a remote download until the corrected
+build 103 is in the bucket.
+- Device testing (fresh install, separate icon, Bluetooth/Wi-Fi control) remains
+the release gate for this app.
 
 | | |
 | --- | --- |
@@ -39,10 +78,12 @@ mobile/
 ```
 
 Control-only admin scope is declared in `mobile/src/config/adminScope.ts`
-(Dashboard + Users; Users sections = Users, Robot Profiles, Logs — which include
-robot profiles, crash reports, app logs and user activity). The admin console
-itself (`AdminScreen.tsx`, `adminService.ts`) is a whole-file copy shared with the
-original app and the shop app — only the scope config differs.
+(Dashboard, Users, Projects; Users sections = Users, Robot Profiles, Logs — which
+include robot profiles, crash reports, app logs and user activity). The admin
+console (`AdminScreen.tsx`, `adminService.ts`) is a local copy taken from the
+original app at split time; the shop-only panels it contains are dormant because
+the scope renders only the three tabs above. Splitting those dormant panels out is
+tracked as follow-up work, not a dependency on any other repo.
 
 ## Run
 

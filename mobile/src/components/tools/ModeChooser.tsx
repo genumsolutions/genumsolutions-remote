@@ -125,7 +125,7 @@ export function ModeChooser({
           color={
             highlighted
               ? "#334155"
-              : themeMode === "dark"
+              : themeMode === "dark" || themeMode === "cockpit"
                 ? "#cbd5e1"
                 : "#475569"
           }
@@ -157,7 +157,11 @@ export function ModeChooser({
           <Feather
             name="rotate-ccw"
             size={16}
-            color={themeMode === "dark" ? "#e2e8f0" : "#334155"}
+            color={
+              themeMode === "dark" || themeMode === "cockpit"
+                ? "#e2e8f0"
+                : "#334155"
+            }
           />
         </Animated.View>
       </Pressable>

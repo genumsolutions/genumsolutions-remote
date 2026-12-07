@@ -109,17 +109,44 @@ Only the **anon key** reaches the app bundle. The service-role key stays out of 
 
 ---
 
-## Google sign-in setup (one-time)
+## Google sign-in setup (one-time, MANUAL)
 
-1. In the Supabase dashboard, enable the Google provider
-   (Authentication → Providers → Google) with an OAuth client from
-   https://console.cloud.google.com/apis/credentials.
-2. Add `genumsolutions://auth` to Supabase → Authentication → URL Configuration →
-   **Redirect URLs** (matches `scheme` in `app.json`). The Android OAuth client's SHA-1
-   fingerprint must match the release signing keystore.
+This app is its **own** Android application (`com.genumsolutions.remote`), so it cannot
+reuse the Android OAuth client created for `com.genumsolutions.app`.
+
+1. In Google Cloud → APIs & Services → Credentials → **Create credentials → OAuth
+   client ID → Android**, set **Package name** to `com.genumsolutions.remote`, and enter
+   the release keystore's **SHA-1** (from `keystores/`, via
+   `keytool -list -v -keystore <file>.jks -alias <alias>`).
+2. In the Supabase dashboard, enable the Google provider
+   (Authentication → Providers → Google) with the **Web** OAuth client; add
+   `genumsolutions://auth` to Authentication → URL Configuration → **Redirect URLs**
+   (matches `scheme` in `app.json`).
+3. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and
+   `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` (the new client's id) as GitHub Actions
+   secrets before building.
 
 Google Sign-In is native (`@react-native-google-signin/google-signin`), not routed
 through any WebView.
+
+---
+
+## Device-test checklist (after the 5.2.0 APK is built)
+
+1. **Fresh install, not an update.** If the old mislabeled APK was installed, uninstall
+   `com.genumsolutions.app` copies first. `adb install` must report the new package
+   `com.genumsolutions.remote`; the launcher must show the remote (gamepad) icon.
+2. **Theme:** first launch is cockpit; Menu → Theme cycles cockpit → light → dark and
+   the choice survives a restart.
+3. **Tabs:** Home / Projects / User Preferences / Menu; projects list opens each deck;
+   top-bar sign-in opens the account sheet.
+4. **No lost control features:** connect over Bluetooth (SPP) and Wi-Fi, drive both
+   sides, switch modes, open device setup/connection, run a deck command, send a
+   factory reset from User Preferences.
+5. **Admin:** the console shows only Dashboard / Users / Projects.
+6. **Updates:** the in-app update check reports “up to date” for 5.2.0/104 and refuses
+   to downgrade. The website’s Remote card stays locked until the uploaded manifest
+   declares `"package": "com.genumsolutions.remote"`.
 
 ---
 

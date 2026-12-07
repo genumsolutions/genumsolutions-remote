@@ -22,24 +22,26 @@ import type { RootStackParamList } from "../navigation/types";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IconName = ComponentProps<typeof Feather>["name"];
 
+// The real control categories (same slugs the Control Panel / project catalog
+// uses). Home is a launcher only; the full deck lives in the Projects tab.
 const PROJECTS: { slug: string; name: string; body: string; icon: IconName }[] = [
   {
-    slug: "projector",
-    name: "Projector",
-    body: "Projection systems and display configurations.",
-    icon: "monitor",
+    slug: "robocar",
+    name: "Robo Car",
+    body: "Drive decks, steering trim and live telemetry.",
+    icon: "cpu",
   },
   {
-    slug: "sensor-grid",
-    name: "Sensor Grid",
-    body: "Array of sensors for device monitoring.",
-    icon: "sensor",
+    slug: "home-automation",
+    name: "Smart Home",
+    body: "Relays, sensors and room scenes.",
+    icon: "home",
   },
   {
-    slug: "fleet-admin",
-    name: "Fleet Admin",
-    body: "Manage connected devices and robots.",
-    icon: "briefcase",
+    slug: "drones",
+    name: "Drones",
+    body: "Flight deck, gimbal and altitude.",
+    icon: "send",
   },
 ];
 
@@ -80,7 +82,7 @@ export function RemoteHomeScreen() {
       icon: "target",
       title: "Control panel",
       body: "Pick a machine and open its deck.",
-      onPress: () => navigation.navigate("Tools"),
+      onPress: () => navigation.navigate("Main", { screen: "Projects" }),
     },
     {
       icon: "link",
@@ -92,7 +94,8 @@ export function RemoteHomeScreen() {
       icon: "sliders",
       title: "Robot profiles",
       body: "Names, codes and saved preferences.",
-      onPress: () => navigation.navigate("UserPreferences"),
+      onPress: () =>
+        navigation.navigate("Main", { screen: "UserPreferences" }),
     },
   ];
 
@@ -146,9 +149,9 @@ export function RemoteHomeScreen() {
             accessibilityLabel="Open the control panel"
             className="mt-5 flex-row items-center justify-center gap-2 rounded-full bg-white py-3.5"
           >
-            <Feather name="target" size={16} color="#1e3a8a" />
+            <Feather name="target" size={16} color="#0e7490" />
             <Text className="text-sm font-black text-navy">Open control panel</Text>
-            <Feather name="arrow-right" size={16} color="#1e3a8a" />
+            <Feather name="arrow-right" size={16} color="#0e7490" />
           </Pressable>
           <Pressable
             onPress={() => navigation.navigate("DeviceSetup")}
@@ -176,7 +179,7 @@ export function RemoteHomeScreen() {
             className="mb-2 flex-row items-center gap-3 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
             <View className="h-11 w-11 items-center justify-center rounded-xl bg-mist">
-              <Feather name={action.icon} size={18} color="#1e3a8a" />
+              <Feather name={action.icon} size={18} color="#22d3ee" />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="font-bold text-ink">{action.title}</Text>
@@ -201,7 +204,7 @@ export function RemoteHomeScreen() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
       >
-        {DECKS.map((deck) => (
+        {PROJECTS.map((deck) => (
           <Pressable
             key={deck.slug}
             onPress={() => navigation.navigate("Tools", { category: deck.slug })}
@@ -210,7 +213,7 @@ export function RemoteHomeScreen() {
             className="w-44 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy/10">
-              <Feather name={deck.icon} size={18} color="#1e3a8a" />
+              <Feather name={deck.icon} size={18} color="#22d3ee" />
             </View>
             <Text className="mt-3 font-display text-base font-bold text-ink">
               {deck.name}
@@ -222,7 +225,7 @@ export function RemoteHomeScreen() {
               <Text className="text-[11px] font-black uppercase tracking-wide text-navy">
                 Open deck
               </Text>
-              <Feather name="arrow-right" size={12} color="#1e3a8a" />
+              <Feather name="arrow-right" size={12} color="#22d3ee" />
             </View>
           </Pressable>
         ))}
@@ -236,7 +239,7 @@ export function RemoteHomeScreen() {
         {GUARANTEES.map((item) => (
           <View key={item.title} className="w-1/2 p-1">
             <View className="h-full rounded-2xl border border-line bg-card p-3.5">
-              <Feather name={item.icon} size={16} color="#1e3a8a" />
+              <Feather name={item.icon} size={16} color="#22d3ee" />
               <Text className="mt-2 text-xs font-bold text-ink">{item.title}</Text>
               <Text className="mt-1 text-[11px] leading-4 text-muted">
                 {item.body}

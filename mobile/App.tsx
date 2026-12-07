@@ -65,7 +65,10 @@ const linking = {
       Main: {
         screens: {
           Home: "",
+          Projects: "projects",
+          // Legacy link kept working after the Control tab was renamed.
           Control: "control",
+          UserPreferences: "preferences",
           Menu: "menu",
         },
       },

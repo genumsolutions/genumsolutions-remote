@@ -105,3 +105,32 @@ html[data-theme="dark"] {
   --color-select-bg: 30 58 138;
   --color-select-ink: 219 228 248;
 }
+
+/* Cockpit — the remote app's default. Deeper than "dark", with a cyan control
+   accent for link/telemetry states. Kept as a separate selector so the other
+   themes remain exactly as they were. */
+html[data-theme="cockpit"] {
+  --color-ink: 233 240 250; /* #e9f0fa */
+  --color-navy: 37 99 235; /* blue-600: actions stay blue */
+  --color-navy-dark: 29 78 216; /* blue-700 */
+  --color-navy-light: 191 219 254; /* blue-200 */
+  --color-sky: 18 30 48;
+  --color-mist: 13 23 38;
+  --color-gold: 251 191 36; /* amber-400 */
+  --color-gold-dark: 245 158 11;
+  --color-line: 35 52 74;
+  --color-border: 90 112 142;
+  --color-surface: 7 14 25; /* #070e19 near-black navy */
+  --color-card: 14 25 41; /* #0e1929 */
+  --color-muted: 155 174 198;
+  --color-accent: 45 212 191; /* teal-400 */
+  --color-danger: 252 165 165;
+  --color-danger-soft: 70 20 28;
+  --color-success: 134 239 172;
+  --color-success-soft: 6 46 40;
+  /* cyan-700 rather than cyan-600: #0e7490 keeps the selected row clearly
+     distinct from the near-black card (~3.4:1) while the near-white ink stays
+     above 5:1 on it. */
+  --color-select-bg: 14 116 144;
+  --color-select-ink: 236 254 255;
+}

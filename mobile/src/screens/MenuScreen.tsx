@@ -24,7 +24,7 @@ type IconName = ComponentProps<typeof Feather>["name"];
 
 export function MenuScreen() {
   const navigation = useNavigation<any>();
-  const { isStaff, isPro, themeMode, setThemeMode, refreshProfile } = useApp();
+  const { isStaff, themeMode, setThemeMode, refreshProfile } = useApp();
 
   const [hapticsOn, setHapticsOn] = useState(true);
   useEffect(() => {
@@ -69,33 +69,12 @@ export function MenuScreen() {
       className="flex-1 bg-surface"
       contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
     >
-      <MenuGroup title="Control">
+      <MenuGroup title="Account">
         <MenuItem
-          icon="cpu"
-          label="Control panel"
-          hint="Machine catalog, live status and drive decks"
-          onPress={() => navigation.push("Tools")}
-        />
-        <MenuItem
-          icon="link"
-          label="Device setup"
-          hint="Bluetooth, Wi-Fi or the car's own hotspot"
-          onPress={() => navigation.push("DeviceSetup")}
-        />
-        <MenuItem
-          icon="sliders"
-          label="User preferences"
-          hint="Device garage and per-robot profiles"
-          onPress={() => navigation.push("UserPreferences")}
-          right={
-            isPro ? undefined : (
-              <View className="rounded-full bg-mist px-2 py-0.5">
-                <Text className="text-[10px] font-black uppercase tracking-wide text-muted">
-                  Pro
-                </Text>
-              </View>
-            )
-          }
+          icon="user"
+          label="My account"
+          hint="Profile, sign-in and session"
+          onPress={() => navigation.push("Account")}
         />
       </MenuGroup>
 
@@ -107,17 +86,28 @@ export function MenuScreen() {
           onPress={() => navigation.push("Update")}
         />
         <MenuItem
-          icon={themeMode === "dark" ? "moon" : "sun"}
-          label="Dark theme"
-          onPress={() => setThemeMode(themeMode === "dark" ? "light" : "dark")}
+          icon={
+            themeMode === "light"
+              ? "sun"
+              : themeMode === "cockpit"
+                ? "radio"
+                : "moon"
+          }
+          label="Theme"
+          hint={`Cockpit is the default · currently ${themeMode}`}
+          onPress={() =>
+            setThemeMode(
+              themeMode === "cockpit"
+                ? "light"
+                : themeMode === "light"
+                  ? "dark"
+                  : "cockpit",
+            )
+          }
           right={
-            <Switch
-              value={themeMode === "dark"}
-              onValueChange={(on) => setThemeMode(on ? "dark" : "light")}
-              trackColor={{ false: "#cbd5e1", true: "#1e3a8a" }}
-              thumbColor="#ffffff"
-              accessibilityLabel="Toggle dark theme"
-            />
+            <Text className="rounded-full bg-mist px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-muted">
+              {themeMode}
+            </Text>
           }
         />
         <MenuItem
@@ -176,19 +166,6 @@ export function MenuScreen() {
           />
         </MenuGroup>
       ) : null}
-
-      <MenuGroup title="Legal">
-        <MenuItem
-          icon="shield"
-          label="Privacy Policy"
-          onPress={() => navigation.push("Legal", { doc: "privacy" })}
-        />
-        <MenuItem
-          icon="file-text"
-          label="Terms of Service"
-          onPress={() => navigation.push("Legal", { doc: "terms" })}
-        />
-      </MenuGroup>
 
       <Text className="mt-6 px-5 text-center text-[11px] leading-4 text-muted">
         GENUM Remote controls GENUM hardware only. Shopping, projects and

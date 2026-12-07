@@ -7,14 +7,16 @@
 // Services / Projects / Journal) removed. Control routes are unchanged, so
 // both repos stay mergeable.
 //
-// The bottom bar is Home / Control / Menu. Account and Admin are stack
-// screens.
+// The bottom bar is Home / Projects / User Preferences / Menu (owner
+// 2026-12-07). Projects is the control-deck hub; Account and Admin are stack
+// screens reached from the top bar and Menu.
 // =====================================================================
 import type { NavigatorScreenParams } from "@react-navigation/native";
 
 export type MainTabParamList = {
   Home: undefined;
-  Control: undefined; // control panel hub (ToolsScreen)
+  Projects: undefined; // control deck hub (ToolsScreen)
+  UserPreferences: undefined;
   Menu: undefined;
 };
 
