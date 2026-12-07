@@ -130,6 +130,11 @@
       "expo-status-bar"
     ],
     "owner": "genumsolutions",
+    "extra": {
+      "eas": {
+        "projectId": "ca6b0a62-3d8a-41e3-b3e2-6c3f1a7d9b8e"
+      }
+    },
     "updates": {
       "url": "https://u.expo.dev/genumsolutions-remote",
       "fallbackToCacheTimeout": 0,
