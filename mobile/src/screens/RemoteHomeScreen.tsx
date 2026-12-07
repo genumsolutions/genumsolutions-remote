@@ -22,30 +22,30 @@ import type { RootStackParamList } from "../navigation/types";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IconName = ComponentProps<typeof Feather>["name"];
 
-const DECKS: { slug: string; name: string; body: string; icon: IconName }[] = [
+const PROJECTS: { slug: string; name: string; body: string; icon: IconName }[] = [
   {
-    slug: "robocar",
-    name: "Robo Car",
-    body: "Drive decks, steering trim and live telemetry.",
-    icon: "cpu",
+    slug: "projector",
+    name: "Projector",
+    body: "Projection systems and display configurations.",
+    icon: "monitor",
   },
   {
-    slug: "home-automation",
-    name: "Smart Home",
-    body: "Relays, sensors and room scenes.",
-    icon: "home",
+    slug: "sensor-grid",
+    name: "Sensor Grid",
+    body: "Array of sensors for device monitoring.",
+    icon: "sensor",
   },
   {
-    slug: "drones",
-    name: "Drones",
-    body: "Flight deck, gimbal and altitude.",
-    icon: "send",
+    slug: "fleet-admin",
+    name: "Fleet Admin",
+    body: "Manage connected devices and robots.",
+    icon: "briefcase",
   },
 ];
 
 const GUARANTEES: { icon: IconName; title: string; body: string }[] = [
   {
-    icon: "bluetooth",
+    icon: "wifi",
     title: "Bluetooth link",
     body: "Pair straight from the phone — no router needed.",
   },
@@ -55,14 +55,14 @@ const GUARANTEES: { icon: IconName; title: string; body: string }[] = [
     body: "Join a router or the car's own access point.",
   },
   {
-    icon: "activity",
-    title: "Live telemetry",
-    body: "Speed, heap, link truth and reset history.",
+    icon: "shield",
+    title: "Device safety",
+    body: "Auto-disconnect and secure mode when link drops.",
   },
   {
-    icon: "shield",
-    title: "Safe stop",
-    body: "Held motion is released the moment a link drops.",
+    icon: "clock",
+    title: "Connection history",
+    body: "Last link times and reconnect status.",
   },
 ];
 
