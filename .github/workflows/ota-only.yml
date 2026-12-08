@@ -127,7 +127,10 @@ jobs:
         id: publish-ota
         run: |
           set +e
-          npx eas-cli update --branch main --message "OTA-only push (${{ github.sha }})" --non-interactive
+          # Publish to the `production` branch: the channel the app asks for
+          # (mobile/app.json updates.requestHeaders["expo-channel-name"]) is
+          # `production`, and eas channel:create made it point at this branch.
+          npx eas-cli update --branch production --message "OTA-only push (${{ github.sha }})" --non-interactive
           PUBLISH_EXIT=$?
           if [ $PUBLISH_EXIT -eq 0 ]; then
             echo "✅ OTA bundle published: ${{ github.sha }}"
