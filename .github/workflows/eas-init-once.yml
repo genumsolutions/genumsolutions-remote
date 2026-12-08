@@ -55,9 +55,39 @@ jobs:
         run: npx --yes eas-cli@28 whoami
         continue-on-error: true
 
+      # eas init LINKS to an existing extra.eas.projectId instead of creating a
+      # new project, so the placeholder has to be removed first. Two attempts:
+      # first with app.json's own `owner`, then with the account the token
+      # actually belongs to (printed by whoami above).
       - name: Create the project (eas init)
-        run: npx --yes eas-cli@28 init --non-interactive --force
-        continue-on-error: true
+        run: |
+          strip_ids() {
+            node -e "
+              const fs = require('fs');
+              const a = JSON.parse(fs.readFileSync('./app.json', 'utf8'));
+              if (a.expo.extra) delete a.expo.extra.eas;
+              if (a.expo.updates) delete a.expo.updates.url;
+              fs.writeFileSync('./app.json', JSON.stringify(a, null, 2));
+              console.log('stripped projectId + updates.url (owner: ' + a.expo.owner + ')');
+            "
+          }
+
+          strip_ids
+          if npx --yes eas-cli@28 init --non-interactive --force; then
+            echo "::notice::eas init succeeded with the configured owner"
+            exit 0
+          fi
+
+          echo "first attempt failed - retrying with owner genumsolutionss-team"
+          node -e "
+            const fs = require('fs');
+            const a = JSON.parse(fs.readFileSync('./app.json', 'utf8'));
+            a.expo.owner = 'genumsolutionss-team';
+            fs.writeFileSync('./app.json', JSON.stringify(a, null, 2));
+            console.log('owner set to genumsolutionss-team');
+          "
+          strip_ids
+          npx --yes eas-cli@28 init --non-interactive --force
 
       - name: Report the result
         run: |
