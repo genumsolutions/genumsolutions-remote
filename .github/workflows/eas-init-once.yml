@@ -56,7 +56,7 @@ jobs:
         run: |
           set +e
           echo "── channel:create ──"
-          npx --yes eas-cli@28 channel:create production --branch main --non-interactive
+          npx --yes eas-cli@28 channel:create production --non-interactive
           echo "create exit: $?"
           echo "── channel:edit (no-op if already mapped) ──"
           npx --yes eas-cli@28 channel:edit production --branch main --non-interactive
