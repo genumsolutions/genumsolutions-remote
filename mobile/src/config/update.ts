@@ -16,6 +16,10 @@
 //     `updated_at` move. A device on the same runtimeVersion reloads and gets
 //     the fix without reinstalling.
 // So this file is never edited for an OTA publish — only for a native change.
+//
+// OTA transport (native, baked at build time): app.json `updates.url` points at
+// this app's EAS project and `updates.requestHeaders["expo-channel-name"]` is
+// "production", which ota-only.yml publishes to. Changing either needs a new APK.
 // =====================================================================
 
 export const APK_URL =
