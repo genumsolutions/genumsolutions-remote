@@ -187,6 +187,7 @@ async function main() {
   verifyApkIdentity(apkPath, {
     packageName: expo.android?.package,
     versionName: VERSION,
+    versionCode: VERSION_CODE,
   });
   console.log(
     `APK identity verified: ${expo.android?.package} v${VERSION} (build ${VERSION_CODE})`,
