@@ -48,6 +48,9 @@ jobs:
             console.log('updates.url :', a.updates?.url || '(none)');
           "
 
+      - name: Install dependencies (eas init reads the config plugins)
+        run: npm ci --no-audit --no-fund
+
       - name: Which Expo account is EXPO_TOKEN?
         run: npx --yes eas-cli@28 whoami
         continue-on-error: true
