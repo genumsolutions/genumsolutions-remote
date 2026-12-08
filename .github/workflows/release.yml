@@ -97,7 +97,37 @@ jobs:
           # pathspec would resolve to mobile/mobile and match nothing (that bug
           # refused a real app.json bump once). Diff everything and filter on the
           # repo-relative prefix - git always prints paths from the repo root.
-          NATIVE=$(git diff --name-only "$BASE" "${{ github.sha }}" \
+          #
+          # The pushed range is "$BASE..${{ github.sha }}" when $BASE is the parent
+          # of the pushed commit. But on a push to a branch that already moved forward
+          # (the live main tip is past the pushed commit), ${{ github.event.before }}
+          # resolves to that live main tip, so "$BASE..HEAD" is backwards and sees
+          # nothing. To stay correct in both cases, when $BASE is NOT an ancestor of
+          # the pushed commit we treat the previous branch tip as the base instead —
+          # the same ancestor logic the OTA guard uses (ota-guard.yml).
+          PUSHED_SHA="${{ github.sha }}"
+          if git merge-base --is-ancestor "$BASE" "$PUSHED_SHA" 2>/dev/null; then
+            RANGE="$BASE..$PUSHED_SHA"
+          else
+            # $BASE is ahead of (or unrelated to) the pushed commit (e.g. live main
+            # tip past a fast-forward push). Use the branch's previous reachable tip
+            # as the base so the diff is the real pushed range.
+            PREV_TIP=$(git rev-list --max-count=1 --exclude=$PUSHED_SHA "$BASE" 2>/dev/null || true)
+            if [ -n "$PREV_TIP" ] && git merge-base --is-ancestor "$PREV_TIP" "$PUSHED_SHA" 2>/dev/null; then
+              RANGE="$PREV_TIP..$PUSHED_SHA"
+            else
+              # Best-effort: fall back to the parent of the pushed commit.
+              PUSHED_PARENT=$(git rev-parse "${PUSHED_SHA}^" 2>/dev/null || true)
+              if [ -n "$PUSHED_PARENT" ]; then
+                RANGE="$PUSHED_PARENT..$PUSHED_SHA"
+              else
+                echo "Cannot determine a usable pushed range - skipping the JS-only guard."
+                exit 0
+              fi
+            fi
+          fi
+          echo "Pushed range for the JS-only guard: $RANGE"
+          NATIVE=$(git diff --name-only "$RANGE" \
             | grep -E '^mobile/(app\.json|package\.json|package-lock\.json|app\.config\.[^/]*|plugins/|keystores/)' || true)
           if [ -z "$NATIVE" ]; then
             echo "::error title=JS-only change::No native-affecting file changed in this push."
@@ -105,7 +135,7 @@ jobs:
             echo "same-version bundle with no APK build. A new APK needs a version bump:"
             echo "  node scripts/bump-version.mjs <version> <versionCode>"
             echo "Changed files considered:"
-            git diff --name-only "$BASE" "${{ github.sha }}" | head -40
+            git diff --name-only "$RANGE" | head -40
             exit 1
           fi
           echo "Native-affecting files changed - building the APK:"
