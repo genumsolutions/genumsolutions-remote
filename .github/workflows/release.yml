@@ -93,7 +93,11 @@ jobs:
             echo "No usable base commit (new branch or force push) - skipping the JS-only guard."
             exit 0
           fi
-          NATIVE=$(git diff --name-only "$BASE" "${{ github.sha }}" -- mobile/ \
+          # NB: this step runs with working-directory: mobile, so a "mobile/"
+          # pathspec would resolve to mobile/mobile and match nothing (that bug
+          # refused a real app.json bump once). Diff everything and filter on the
+          # repo-relative prefix - git always prints paths from the repo root.
+          NATIVE=$(git diff --name-only "$BASE" "${{ github.sha }}" \
             | grep -E '^mobile/(app\.json|package\.json|package-lock\.json|app\.config\.[^/]*|plugins/|keystores/)' || true)
           if [ -z "$NATIVE" ]; then
             echo "::error title=JS-only change::No native-affecting file changed in this push."
@@ -101,7 +105,7 @@ jobs:
             echo "same-version bundle with no APK build. A new APK needs a version bump:"
             echo "  node scripts/bump-version.mjs <version> <versionCode>"
             echo "Changed files considered:"
-            git diff --name-only "$BASE" "${{ github.sha }}" -- mobile/ | head -40
+            git diff --name-only "$BASE" "${{ github.sha }}" | head -40
             exit 1
           fi
           echo "Native-affecting files changed - building the APK:"
