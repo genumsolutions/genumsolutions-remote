@@ -31,21 +31,21 @@ project — they never call each other directly.
 > a **snapshot copy made at split time**, kept so this repo builds standalone. They are
 > now owned by this repo; edit them here.
 
-### Known device-testing blocker (2026-12-07)
+### Resolved (2026-12-08): the remote APK is its own app
 
-The published `genum-solutions-remote-5.1.0.apk` is **not this app**. Its
-`AndroidManifest.xml` declares `com.genumsolutions.app` / versionName `5.0.1` — the
-original all-in-one build — so Android offers it as an **update of the original app**
-and keeps the original icon. The remote source identity is already correct
-(`com.genumsolutions.remote`, version 5.1.0, build 103) and `assets/icon.png` is a
-distinct remote icon; the fault is the uploaded artifact, not app.json.
+The old mislabeled `genum-solutions-remote-5.1.0.apk` — the original
+`com.genumsolutions.app` / 5.0.1 build published under the remote name — is **no longer
+served**: that URL now answers HTTP 400. Anyone holding it should uninstall it once.
 
-- Rebuild the APK from this repo and publish it; it will install as a separate app.
-- `scripts/upload-release.mjs` now runs `scripts/apk-identity.mjs` first and **refuses
-to upload** any APK whose manifest package/versionName does not match `app.json`
-(including the original `com.genumsolutions.app` package).
-- The website's `/app` page no longer offers a remote download until the corrected
-build 103 is in the bucket.
+The published `genum-solutions-remote-5.2.6.apk` is verified, not assumed:
+`scripts/apk-identity.mjs` reads its `AndroidManifest.xml` and reports
+`com.genumsolutions.remote` / versionName `5.2.6`, with no `com.genumsolutions.app`
+string anywhere in it. The same check runs inside `scripts/upload-release.mjs` before
+every upload, so a mismatched APK cannot be published again.
+
+- `android/` is not checked in; Expo prebuild regenerates it in CI.
+- The website's Remote card still requires the live manifest to declare
+  `"package": "com.genumsolutions.remote"` before it offers a download.
 - Device testing (fresh install, separate icon, Bluetooth/Wi-Fi control) remains
 the release gate for this app.
 
