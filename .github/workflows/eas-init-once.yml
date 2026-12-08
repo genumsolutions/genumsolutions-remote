@@ -1,15 +1,15 @@
 # =====================================================================
-# EAS Init (ONE-OFF) - create the EAS project for this app and print its id.
+# EAS Channel Setup (ONE-OFF) - create the `production` channel and point it
+# at the `main` branch, then print the channel list as proof.
 #
-# Why this exists: extra.eas.projectId in mobile/app.json was a placeholder,
-# so `eas update` failed with "Experience with id '...' does not exist" and the
-# OTA channel could not publish. This runs once, creates the project under
-# app.json's `owner` + `slug`, and prints the real id so it can be committed.
+# Why: expo-updates asks for channel "production" (mobile/app.json ->
+# expo.updates.requestHeaders["expo-channel-name"]), but a channel does not
+# exist until something maps a branch to it. `eas channel:edit` cannot create
+# one, so `eas channel:create` runs first.
 #
-# Delete this workflow (and eas-init-trigger.txt) after it has run.
-# It never writes to the repo - the project id is read from the log.
+# Delete this workflow (and eas-init-trigger.txt) once the channel exists.
 # =====================================================================
-name: EAS Init (one-off)
+name: EAS Channel Setup (one-off)
 
 on:
   push:
@@ -18,12 +18,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: eas-init
+  group: eas-channel-setup
   cancel-in-progress: false
 
 jobs:
-  init:
-    name: Create EAS project
+  channel:
+    name: Create production channel
     runs-on: ubuntu-latest
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -37,81 +37,31 @@ jobs:
         with:
           node-version: 22
 
-      - name: Show what app.json currently claims
-        run: |
-          node -e "
-            const a = require('./app.json').expo;
-            console.log('owner       :', a.owner);
-            console.log('slug        :', a.slug);
-            console.log('package     :', a.android?.package);
-            console.log('projectId   :', a.extra?.eas?.projectId || '(none)');
-            console.log('updates.url :', a.updates?.url || '(none)');
-          "
-
-      - name: Install dependencies (eas init reads the config plugins)
+      - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Which Expo account is EXPO_TOKEN?
-        run: npx --yes eas-cli@28 whoami
-        continue-on-error: true
-
-      # eas init LINKS to an existing extra.eas.projectId instead of creating a
-      # new project, so the placeholder has to be removed first. Two attempts:
-      # first with app.json's own `owner`, then with the account the token
-      # actually belongs to (printed by whoami above).
-      - name: Create the project (eas init)
+      - name: Show the EAS project this will act on
         run: |
-          strip_ids() {
-            node -e "
-              const fs = require('fs');
-              const a = JSON.parse(fs.readFileSync('./app.json', 'utf8'));
-              if (a.expo.extra) delete a.expo.extra.eas;
-              if (a.expo.updates) delete a.expo.updates.url;
-              fs.writeFileSync('./app.json', JSON.stringify(a, null, 2));
-              console.log('stripped projectId + updates.url (owner: ' + a.expo.owner + ')');
-            "
-          }
-
-          strip_ids
-          if npx --yes eas-cli@28 init --non-interactive --force; then
-            echo "::notice::eas init succeeded with the configured owner"
-            exit 0
-          fi
-
-          echo "first attempt failed - retrying with owner genumsolutionss-team"
-          node -e "
-            const fs = require('fs');
-            const a = JSON.parse(fs.readFileSync('./app.json', 'utf8'));
-            a.expo.owner = 'genumsolutionss-team';
-            fs.writeFileSync('./app.json', JSON.stringify(a, null, 2));
-            console.log('owner set to genumsolutionss-team');
-          "
-          strip_ids
-          npx --yes eas-cli@28 init --non-interactive --force
-
-      - name: Report the result
-        run: |
-          echo "──────── resulting app.json values ────────"
           node -e "
             const a = require('./app.json').expo;
-            const id = a.extra?.eas?.projectId || '';
-            console.log('projectId   :', id || '(still none)');
-            console.log('updates.url :', a.updates?.url || '(none)');
-            console.log('');
-            if (id && !/^b4a5e721|^ca6b0a62/.test(id)) {
-              console.log('REAL PROJECT ID:', id);
-              console.log('expected updates.url: https://u.expo.dev/' + id);
-            } else if (id) {
-              console.log('WARNING: projectId still looks like the placeholder (' + id + ')');
-            } else {
-              console.log('FAILED: no projectId was written - see the eas init step above.');
-            }
+            console.log('owner      :', a.owner);
+            console.log('slug       :', a.slug);
+            console.log('projectId  :', a.extra?.eas?.projectId || '(none)');
+            console.log('updates.url:', a.updates?.url || '(none)');
+            console.log('channel hdr:', JSON.stringify(a.updates?.requestHeaders || {}));
+            console.log('runtime    :', JSON.stringify(a.runtimeVersion));
           "
 
-      - name: Channel setup (production -> main)
+      - name: Create the production channel (branch main)
         run: |
           set +e
+          echo "── channel:create ──"
+          npx --yes eas-cli@28 channel:create production --branch main --non-interactive
+          echo "create exit: $?"
+          echo "── channel:edit (no-op if already mapped) ──"
           npx --yes eas-cli@28 channel:edit production --branch main --non-interactive
-          echo "channel:edit exit: $?"
+          echo "edit exit: $?"
+          echo "── channel:list ──"
           npx --yes eas-cli@28 channel:list --non-interactive
+          echo "list exit: $?"
           true
