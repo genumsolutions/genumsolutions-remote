@@ -312,7 +312,7 @@ Native (`@react-native-google-signin/google-signin`), not routed through any Web
 Setup:
 
 1. Supabase → Authentication → Providers → Google → enable
-2. Add `genumsolutions://auth` to Supabase → Authentication → URL Configuration → Redirect URLs
+2. Add `genumsolutionsremote://auth` to Supabase → Authentication → URL Configuration → Redirect URLs
 3. Android OAuth client's SHA-1 must match release signing keystore
 
 ### 13. Environment Variables
@@ -323,7 +323,6 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=   # public anon key (RLS-gated)
 SUPABASE_URL=                    # same project URL
 SUPABASE_SERVICE_ROLE_KEY=       # server-only
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
-EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=
 ```
 
 Only the **anon key** reaches the app bundle. The service-role key stays out of it.

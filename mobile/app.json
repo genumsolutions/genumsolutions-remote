@@ -3,7 +3,7 @@
     "name": "GENUM Solutions Remote",
     "slug": "genum-solutions-remote",
     "scheme": "genumsolutionsremote",
-    "version": "5.2.3",
+    "version": "5.2.4",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.genumsolutions.remote",
-      "versionCode": 107,
+      "versionCode": 108,
       "permissions": [
         "BLUETOOTH_SCAN",
         "BLUETOOTH_CONNECT",
@@ -115,7 +115,6 @@
       [
         "@react-native-google-signin/google-signin",
         {
-          "androidClientId": "689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt.apps.googleusercontent.com",
           "iosUrlScheme": "com.googleusercontent.apps.689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt"
         }
       ],

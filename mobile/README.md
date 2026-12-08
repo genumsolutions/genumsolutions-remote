@@ -102,7 +102,6 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=   # public anon key (RLS-gated; fine to embed)
 SUPABASE_URL=                    # same project URL (script/upload fallback)
 SUPABASE_SERVICE_ROLE_KEY=       # server-only, used by scripts/upload-release.mjs
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
-EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=
 ```
 
 Only the **anon key** reaches the app bundle. The service-role key stays out of it.
@@ -114,17 +113,26 @@ Only the **anon key** reaches the app bundle. The service-role key stays out of 
 This app is its **own** Android application (`com.genumsolutions.remote`), so it cannot
 reuse the Android OAuth client created for `com.genumsolutions.app`.
 
-1. In Google Cloud → APIs & Services → Credentials → **Create credentials → OAuth
-   client ID → Android**, set **Package name** to `com.genumsolutions.remote`, and enter
-   the release keystore's **SHA-1** (from `keystores/`, via
-   `keytool -list -v -keystore <file>.jks -alias <alias>`).
-2. In the Supabase dashboard, enable the Google provider
-   (Authentication → Providers → Google) with the **Web** OAuth client; add
-   `genumsolutions://auth` to Authentication → URL Configuration → **Redirect URLs**
-   (matches `scheme` in `app.json`).
-3. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and
-   `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` (the new client's id) as GitHub Actions
-   secrets before building.
+Everything lives in the **existing** Google Cloud project **689924722337** (shared
+with the original app and the website). Do not create a new project: the Android
+client and the Web client used as the token audience must be in the same project.
+
+1. Google Cloud -> APIs & Services -> Credentials -> **Create credentials -> OAuth
+   client ID -> Android**: **Package name** `com.genumsolutions.remote`, **SHA-1**
+   `2F:B0:86:E5:C8:EA:66:79:E1:7D:81:C7:BD:6A:5A:02:DA:3F:72:DF`. That SHA-1 is
+   the release keystore's, verified against the shipped 5.2.3 APK itself. The Android
+   client ID is never read by the app - the client only has to exist and match.
+2. Reuse the **existing Web** client (`689924722337-g0k2gigtu2vq1e340f5ms92v6vk1m2kt...`) in that project. Do not create a
+   second Web client: Supabase stores exactly one. It must list
+   `https://jxgmbodzkmxanuwfaqxo.supabase.co/auth/v1/callback` as an authorized
+   redirect URI, and its ID + secret go into Supabase -> Authentication -> Providers
+   -> Google.
+3. Add `genumsolutionsremote://auth` to Supabase -> Authentication -> URL Configuration ->
+   **Redirect URLs** (matches `scheme` in `app.json`). The older docs said
+   `genumsolutions://auth`, which is not a scheme this app registers.
+4. `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (GitHub Actions secret) must hold that Web
+   client ID. `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` is **unused** - it appears
+   nowhere in `src/` or in `app.json`; do not set it.
 
 Google Sign-In is native (`@react-native-google-signin/google-signin`), not routed
 through any WebView.

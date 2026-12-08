@@ -186,13 +186,22 @@ jobs:
       - name: Build signed release APK
         id: build-apk
         run: |
-          # R8 minification is skipped: measured at ~4 min of a ~12 min build,
-          # and this is a single ABI that is not shipped to Play, so stripping
-          # buys nothing. --no-daemon avoids a dead daemon on the hosted runner.
+          # --no-daemon avoids a dead daemon on the hosted runner.
           cd android
-          # -x minifyReleaseWithR8: measured ~4-5 min of the build.
-          ./gradlew assembleRelease --parallel --no-daemon -x minifyReleaseWithR8
+          # Do NOT pass `-x minifyReleaseWithR8` here. Excluding that task shipped an
+          # APK with no classes.dex (5.2.3), which Android refuses to install as
+          # "package appears to be invalid". 5.2.1/5.2.2 were built with R8 enabled
+          # and install fine, so this is the known-good configuration.
+          ./gradlew assembleRelease --parallel --no-daemon
+          APK=app/build/outputs/apk/release/app-arm64-v8a-release.apk
           ls -l app/build/outputs/apk/release/
+          # Guard: an APK with no dex installs as INSTALL_FAILED_INVALID_APK on every
+          # device. Fail the build here instead of publishing an uninstallable file.
+          if ! unzip -l "$APK" | grep -q 'classes\.dex'; then
+            echo "::error::Built APK contains no classes.dex - it cannot be installed. Refusing to publish."
+            exit 1
+          fi
+          echo "::notice::APK contains classes.dex ($(unzip -l "$APK" | grep -c '\.dex') dex entries)."
 
       - name: Upload APK + release manifest
         id: upload
