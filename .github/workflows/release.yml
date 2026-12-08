@@ -27,6 +27,16 @@
 # =====================================================================
 name: Release Android APK (Remote)
 
+# NATIVE-ONLY path list. A JS/asset-only change (mobile/src/**, babel.config.js,
+# metro.config.js, assets) does NOT belong here: it ships as a same-version OTA
+# bundle via ota-only.yml in ~2 minutes instead of a 10+ minute APK build.
+#
+# Do NOT add mobile/src/** back. That mistake shipped twice (5.2.1 and again
+# before 5.2.2, when a JS fix needed to reach a device and the only channel was
+# a rebuild). The OTA channel now covers that case, and the "Refuse to build for
+# a JS-only change" step below fails the run if a JS-only push ever gets through.
+#
+# A version bump still lands here because bump-version.mjs rewrites app.json.
 on:
   push:
     branches: [main]
@@ -36,10 +46,7 @@ on:
       - "mobile/package-lock.json"
       - "mobile/plugins/**"
       - "mobile/keystores/**"
-      - "mobile/src/**"
       - "mobile/app.config.*"
-      - "mobile/babel.config.js"
-      - "mobile/metro.config.js"
   workflow_dispatch:
     inputs:
       publish:
@@ -69,6 +76,36 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Full history so the JS-only guard below can diff the pushed range.
+          fetch-depth: 0
+
+      # ── Refuse to build when nothing native changed ────────────────
+      # The `paths:` filter already skips JS-only pushes. This step exists so a
+      # regression in that list cannot silently cost a 10-minute build: if the
+      # push touched no native-affecting file, stop and say to use the OTA
+      # channel instead. Skipped for manual dispatches (no base commit).
+      - name: Refuse to build for a JS-only change
+        if: github.event_name == 'push'
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            echo "No usable base commit (new branch or force push) - skipping the JS-only guard."
+            exit 0
+          fi
+          NATIVE=$(git diff --name-only "$BASE" "${{ github.sha }}" -- mobile/ \
+            | grep -E '^mobile/(app\.json|package\.json|package-lock\.json|app\.config\.[^/]*|plugins/|keystores/)' || true)
+          if [ -z "$NATIVE" ]; then
+            echo "::error title=JS-only change::No native-affecting file changed in this push."
+            echo "This belongs on the OTA channel (ota-only.yml), which publishes a"
+            echo "same-version bundle with no APK build. A new APK needs a version bump:"
+            echo "  node scripts/bump-version.mjs <version> <versionCode>"
+            echo "Changed files considered:"
+            git diff --name-only "$BASE" "${{ github.sha }}" -- mobile/ | head -40
+            exit 1
+          fi
+          echo "Native-affecting files changed - building the APK:"
+          echo "$NATIVE"
 
       - uses: actions/setup-java@v5
         with:
