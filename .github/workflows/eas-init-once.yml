@@ -1,0 +1,84 @@
+# =====================================================================
+# EAS Init (ONE-OFF) - create the EAS project for this app and print its id.
+#
+# Why this exists: extra.eas.projectId in mobile/app.json was a placeholder,
+# so `eas update` failed with "Experience with id '...' does not exist" and the
+# OTA channel could not publish. This runs once, creates the project under
+# app.json's `owner` + `slug`, and prints the real id so it can be committed.
+#
+# Delete this workflow (and eas-init-trigger.txt) after it has run.
+# It never writes to the repo - the project id is read from the log.
+# =====================================================================
+name: EAS Init (one-off)
+
+on:
+  push:
+    paths:
+      - "eas-init-trigger.txt"
+  workflow_dispatch:
+
+concurrency:
+  group: eas-init
+  cancel-in-progress: false
+
+jobs:
+  init:
+    name: Create EAS project
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Show what app.json currently claims
+        run: |
+          node -e "
+            const a = require('./app.json').expo;
+            console.log('owner       :', a.owner);
+            console.log('slug        :', a.slug);
+            console.log('package     :', a.android?.package);
+            console.log('projectId   :', a.extra?.eas?.projectId || '(none)');
+            console.log('updates.url :', a.updates?.url || '(none)');
+          "
+
+      - name: Which Expo account is EXPO_TOKEN?
+        run: npx --yes eas-cli@28 whoami
+        continue-on-error: true
+
+      - name: Create the project (eas init)
+        run: npx --yes eas-cli@28 init --non-interactive --force
+        continue-on-error: true
+
+      - name: Report the result
+        run: |
+          echo "──────── resulting app.json values ────────"
+          node -e "
+            const a = require('./app.json').expo;
+            const id = a.extra?.eas?.projectId || '';
+            console.log('projectId   :', id || '(still none)');
+            console.log('updates.url :', a.updates?.url || '(none)');
+            console.log('');
+            if (id && !/^b4a5e721|^ca6b0a62/.test(id)) {
+              console.log('REAL PROJECT ID:', id);
+              console.log('expected updates.url: https://u.expo.dev/' + id);
+            } else if (id) {
+              console.log('WARNING: projectId still looks like the placeholder (' + id + ')');
+            } else {
+              console.log('FAILED: no projectId was written - see the eas init step above.');
+            }
+          "
+
+      - name: Channel setup (production -> main)
+        run: |
+          set +e
+          npx --yes eas-cli@28 channel:edit production --branch main --non-interactive
+          echo "channel:edit exit: $?"
+          npx --yes eas-cli@28 channel:list --non-interactive
+          true
