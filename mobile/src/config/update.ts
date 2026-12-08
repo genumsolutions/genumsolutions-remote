@@ -8,6 +8,14 @@
 // The app is distributed as a signed APK (no app store), so updates are
 // "check the manifest, download the APK, hand it to the Android installer".
 // Keep the values here in sync with what is published to Supabase storage.
+//
+// TWO CHANNELS — a manifest entry can arrive from either one:
+//   • APK  (release.yml): a version bump. New version/versionCode, new file.
+//   • OTA  (ota-only.yml): a same-version JS bundle via expo-updates. No APK;
+//     the manifest keeps its version and only `notes` (prefixed "OTA ·") and
+//     `updated_at` move. A device on the same runtimeVersion reloads and gets
+//     the fix without reinstalling.
+// So this file is never edited for an OTA publish — only for a native change.
 // =====================================================================
 
 export const APK_URL =
