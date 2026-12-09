@@ -250,8 +250,9 @@ export function PrintSectionTabs({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className="mb-3 mt-1"
-      contentContainerStyle={{ gap: 8 }}
+      className="grow-0 shrink-0 border-b border-line bg-card"
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 8 }}
+      accessibilityLabel="3D product sections"
     >
       {items.map((item) => {
         const active = item === value;
@@ -259,12 +260,19 @@ export function PrintSectionTabs({
           <Pressable
             key={item}
             onPress={() => onChange(item)}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            className={`rounded-full px-3 py-1.5 ${active ? "bg-navy" : "border border-line bg-card"}`}
+            accessibilityLabel={item}
+            style={{ minHeight: 36 }}
+            className={`justify-center rounded-full border px-4 ${
+              active ? "border-navy bg-navy" : "border-line bg-card"
+            }`}
           >
             <Text
-              className={`text-[11px] font-black ${active ? "text-white" : "text-ink"}`}
+              numberOfLines={1}
+              className={`text-[11px] font-black uppercase tracking-[0.04em] ${
+                active ? "text-white" : "text-navy"
+              }`}
             >
               {item}
             </Text>
