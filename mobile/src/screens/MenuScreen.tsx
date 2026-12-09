@@ -1,10 +1,9 @@
 // =====================================================================
 // MenuScreen - the Remote app's settings hub.
 //
-// Split 2026-12-06: storefront and company pages (About, Contact, Journal,
-// Open Tools) live in genumsolutions-shop. This menu only carries the remote
-// surfaces: control destinations, app preferences, staff tools and the two
-// legal documents every install needs.
+// Remote menu: control destinations, app preferences, journal, staff tools
+// and the legal documents every install needs. (Journal + Learning now live
+// in this app too.)
 // =====================================================================
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -193,6 +192,15 @@ export function MenuScreen() {
           Legal entries, so a user could only reach the policies by deep link.
           "Help & support" opens the company mailbox; About carries the real
           installed version (native build, not the JS constant). */}
+      <MenuGroup title="Content">
+        <MenuItem
+          icon="book-open"
+          label="Journal"
+          hint="Tutorials, field notes and industry observations"
+          onPress={() => navigation.push("Journal")}
+        />
+      </MenuGroup>
+
       <MenuGroup title="Support & legal">
         <MenuItem
           icon="mail"

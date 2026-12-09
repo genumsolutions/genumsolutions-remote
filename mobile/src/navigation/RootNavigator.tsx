@@ -24,6 +24,7 @@ import { DeviceConnectionScreen } from "../screens/DeviceConnectionScreen";
 import { UserPreferencesScreen } from "../screens/UserPreferencesScreen";
 import { UpdateScreen } from "../screens/UpdateScreen";
 import { LegalScreen } from "../screens/LegalScreen";
+import { JournalScreen } from "../screens/JournalScreen";
 import { FloatingRemoteButton } from "../components/FloatingRemoteButton";
 import { withErrorBoundary } from "../components/withErrorBoundary";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -57,6 +58,7 @@ const DeviceConnectionScreenSafe = withErrorBoundary(
 );
 const AdminScreenSafe = withErrorBoundary(AdminScreen, "Admin");
 const LegalScreenSafe = withErrorBoundary(LegalScreen, "Legal");
+const JournalScreenSafe = withErrorBoundary(JournalScreen, "Journal");
 const UserPreferencesScreenSafe = withErrorBoundary(
   UserPreferencesScreen,
   "UserPreferences",
@@ -183,6 +185,16 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "App Update",
+            headerTintColor: accent,
+            headerBackTitle: "Back",
+          }}
+        />
+        <Stack.Screen
+          name="Journal"
+          component={JournalScreenSafe}
+          options={{
+            headerShown: true,
+            title: "Journal",
             headerTintColor: accent,
             headerBackTitle: "Back",
           }}

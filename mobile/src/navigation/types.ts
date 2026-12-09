@@ -32,6 +32,7 @@ export type RootStackParamList = {
   RemoteControl: { category?: string } | undefined;
   /** R4-7: the user hub — devices ever connected + per-robot profiles. */
   UserPreferences: undefined;
+  Journal: undefined;
   /** U-49 (2026-09-28): the connection wizard — every link method gets a row
    *  here (BT SPP, own-AP and STA are built; BLE / ESP remote are placeholders),
    *  then hands off to DeviceConnection for the chosen kind. */
