@@ -1,5 +1,5 @@
 // =====================================================================
-// LearningScreen - the Remote app's Learning tab.
+// LearningScreen (Learning tab content) - the Remote app's Learning tab.
 //
 // Surfaces the training programs, curriculum highlights and the
 // yearly-package project catalog (26 hands-on projects) so a learner can
