@@ -33,7 +33,7 @@ import {
 import type { RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { PlatformOSType } from "react-native";
+import { Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { useApp } from "../context/AppContext";
@@ -100,7 +100,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
   const route = useRoute<MainRoute>();
   const insets = useSafeAreaInsets();
   useApp(); // keeps the provider subscribed to auth/role changes (no cart in this app)
-  const pagerRef = useRef<PagerView>(null);
+  const pagerRef = useRef<any>(null);
   const currentPageRef = useRef<number>(0);
   const [page, setPage] = useState<TabKey>(() =>
     initialTab(route.params?.screen),
@@ -218,6 +218,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
         <View className="flex-1 overflow-y-auto">
           {TAB_ORDER.map((key) => {
             const active = key === page;
+            const Screen = screens[key];
             return (
               <View key={key} className="flex-1 border-b border-line">
                 <Screen />
