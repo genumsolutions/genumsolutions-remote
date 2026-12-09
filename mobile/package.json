@@ -85,6 +85,16 @@
     "postcss-selector-parser": "^6.1.5"
   },
   "expo": {
+    "install": {
+      "exclude": [
+        "expo",
+        "expo-file-system",
+        "expo-secure-store",
+        "expo-status-bar",
+        "@expo/metro-runtime",
+        "react-native-screens"
+      ]
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [
