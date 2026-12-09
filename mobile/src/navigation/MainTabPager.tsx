@@ -99,6 +99,10 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
   const navigation = useNavigation<Nav>();
   const route = useRoute<MainRoute>();
   const insets = useSafeAreaInsets();
+  // Hooks must run once per render, at the top of the component - never inside
+  // the TAB_ORDER.map() below (that violated the rules of hooks in 5.2.8 and
+  // crashed the release build on device).
+  const accent = useAccentColor();
   useApp(); // keeps the provider subscribed to auth/role changes (no cart in this app)
   const pagerRef = useRef<any>(null);
   const currentPageRef = useRef<number>(0);
@@ -234,7 +238,7 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
       >
         {TAB_ORDER.map((key) => {
           const active = key === page;
-          const color = active ? useAccentColor() : "#64748b";
+          const color = active ? accent : "#64748b";
           return (
             <Pressable
               key={key}
