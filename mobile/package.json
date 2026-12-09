@@ -37,7 +37,7 @@
     "nativewind": "4.2.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-bluetooth-classic": "^1.73.0-rc.17",
     "react-native-css-interop": "0.2.6",
     "react-native-pager-view": "9.0.7",
