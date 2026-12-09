@@ -77,7 +77,7 @@ export function RemoteHomeScreen() {
       title: "Robot profiles",
       body: "Names, codes and saved preferences.",
       onPress: () =>
-        navigation.navigate("Main", { screen: "UserPreferences" }),
+        navigation.navigate("UserPreferences"),
     },
   ];
 

@@ -16,7 +16,7 @@ import type { NavigatorScreenParams } from "@react-navigation/native";
 export type MainTabParamList = {
   Home: undefined;
   Projects: undefined; // control deck hub (ToolsScreen)
-  UserPreferences: undefined;
+  Learning: undefined; // learning tab (training programs + curriculum)
   Menu: undefined;
 };
 

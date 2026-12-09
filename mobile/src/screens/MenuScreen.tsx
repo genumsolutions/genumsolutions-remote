@@ -91,6 +91,12 @@ export function MenuScreen() {
 
       <MenuGroup title="App">
         <MenuItem
+          icon="sliders"
+          label="User preferences"
+          hint="Saved robot profiles and device history"
+          onPress={() => navigation.push("UserPreferences")}
+        />
+        <MenuItem
           icon="download"
           label="App updates"
           hint="Check for a newer Remote build"

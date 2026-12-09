@@ -72,20 +72,20 @@ type TabKey = keyof MainTabParamList;
 // Remote app bottom nav (owner 2026-12-07): Home / Projects / User
 // Preferences / Menu. "Projects" is the control-deck hub; storefront tabs live
 // in genumsolutions-shop.
-const TAB_ORDER: TabKey[] = ["Home", "Projects", "UserPreferences", "Menu"];
+const TAB_ORDER: TabKey[] = ["Home", "Projects", "Learning", "Menu"];
 
 type IconName = ComponentProps<typeof Feather>["name"];
 // Bottom-strip labels (U-44): the tabs are named like the customer website.
 const TAB_LABELS: Record<TabKey, string> = {
   Home: "Home",
   Projects: "Projects",
-  UserPreferences: "Preferences",
+  Learning: "Learning",
   Menu: "Menu",
 };
 const TAB_ICONS: Record<TabKey, IconName> = {
   Home: "home",
   Projects: "layers",
-  UserPreferences: "sliders",
+  Learning: "book-open",
   Menu: "menu",
 };
 type Nav = NativeStackNavigationProp<RootStackParamList, "Main">;
