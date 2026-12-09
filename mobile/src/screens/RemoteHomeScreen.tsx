@@ -15,6 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
+import { useAccentColor } from "../theme/accent";
 import { useApp } from "../context/AppContext";
 import { company } from "../config/company";
 import type { RootStackParamList } from "../navigation/types";
@@ -70,6 +71,7 @@ const GUARANTEES: { icon: IconName; title: string; body: string }[] = [
 
 export function RemoteHomeScreen() {
   const navigation = useNavigation<Nav>();
+  const accent = useAccentColor();
   const { isSignedIn, user, isPro, isStaff, setAuthSheetOpen } = useApp();
 
   const quickActions: {
@@ -179,7 +181,7 @@ export function RemoteHomeScreen() {
             className="mb-2 flex-row items-center gap-3 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
             <View className="h-11 w-11 items-center justify-center rounded-xl bg-mist">
-              <Feather name={action.icon} size={18} color="#22d3ee" />
+              <Feather name={action.icon} size={18} color={accent} />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="font-bold text-ink">{action.title}</Text>
@@ -213,7 +215,7 @@ export function RemoteHomeScreen() {
             className="w-44 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy/10">
-              <Feather name={deck.icon} size={18} color="#22d3ee" />
+              <Feather name={deck.icon} size={18} color={accent} />
             </View>
             <Text className="mt-3 font-display text-base font-bold text-ink">
               {deck.name}
@@ -225,7 +227,7 @@ export function RemoteHomeScreen() {
               <Text className="text-[11px] font-black uppercase tracking-wide text-navy">
                 Open deck
               </Text>
-              <Feather name="arrow-right" size={12} color="#22d3ee" />
+              <Feather name="arrow-right" size={12} color={accent} />
             </View>
           </Pressable>
         ))}
@@ -239,7 +241,7 @@ export function RemoteHomeScreen() {
         {GUARANTEES.map((item) => (
           <View key={item.title} className="w-1/2 p-1">
             <View className="h-full rounded-2xl border border-line bg-card p-3.5">
-              <Feather name={item.icon} size={16} color="#22d3ee" />
+              <Feather name={item.icon} size={16} color={accent} />
               <Text className="mt-2 text-xs font-bold text-ink">{item.title}</Text>
               <Text className="mt-1 text-[11px] leading-4 text-muted">
                 {item.body}
