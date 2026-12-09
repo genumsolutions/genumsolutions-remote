@@ -56,8 +56,8 @@ function SyncBadge({ sync }: { sync: ProfileSyncState | null | undefined }) {
   if (!sync) return null;
   if (sync.state === "synced") {
     return (
-      <View className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5">
-        <Text className="text-[10px] font-bold text-emerald-700">
+      <View className="ml-auto rounded-full bg-success-soft px-2 py-0.5">
+        <Text className="text-[10px] font-bold text-success">
           synced to account
         </Text>
       </View>
@@ -65,16 +65,16 @@ function SyncBadge({ sync }: { sync: ProfileSyncState | null | undefined }) {
   }
   if (sync.state === "adopted") {
     return (
-      <View className="ml-auto rounded-full bg-sky-100 px-2 py-0.5">
-        <Text className="text-[10px] font-bold text-sky-700">
+      <View className="ml-auto rounded-full bg-select-bg px-2 py-0.5">
+        <Text className="text-[10px] font-bold text-select-ink">
           restored from account
         </Text>
       </View>
     );
   }
   return (
-    <View className="ml-auto rounded-full bg-amber-100 px-2 py-0.5">
-      <Text className="text-[10px] font-bold text-amber-700">
+    <View className="ml-auto rounded-full bg-gold/20 px-2 py-0.5">
+      <Text className="text-[10px] font-bold text-gold">
         saved on this phone
       </Text>
     </View>
@@ -140,6 +140,9 @@ function CarLogDisclosure({
         </Text>
       )}
       {(log?.rows ?? []).slice(0, 12).map((r, i) => (
+        // AUDIT-2026-12-09 (R-17): these chips used light red/amber/slate
+        // fills while the label is text-ink (near-white in cockpit), so the
+        // chip text vanished. Theme tokens keep fill and label paired.
         <View
           key={`${r.source}-${r.at}-${i}`}
           className="mt-1 flex-row items-start gap-1"
@@ -147,12 +150,12 @@ function CarLogDisclosure({
           <View
             className={`rounded-full px-1.5 py-0.5 ${
               r.chip === "reset"
-                ? "bg-red-100"
+                ? "bg-danger-soft"
                 : r.chip === "freeze"
-                  ? "bg-amber-100"
+                  ? "bg-gold/20"
                   : r.chip === "bug"
-                    ? "bg-orange-100"
-                    : "bg-slate-100"
+                    ? "bg-gold/20"
+                    : "bg-mist"
             }`}
           >
             <Text className="text-[9px] font-black text-ink">
@@ -238,14 +241,17 @@ export function CarProfileCard({
           Car profile
         </Text>
         {onRouter ? (
-          <View className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5">
-            <Text className="text-[10px] font-bold text-emerald-700">
+          <View className="ml-auto rounded-full bg-success-soft px-2 py-0.5">
+            <Text className="text-[10px] font-bold text-success">
               on router
             </Text>
           </View>
         ) : (
-          <View className="ml-auto rounded-full bg-slate-100 px-2 py-0.5">
-            <Text className="text-[10px] font-bold text-slate-500">
+          // AUDIT-2026-12-09 (R-11): fixed slate/emerald shades do not flip
+          // with the theme — on the cockpit card this read as a white chip
+          // sitting on the card's top edge. Tokens keep it inside the palette.
+          <View className="ml-auto rounded-full bg-mist px-2 py-0.5">
+            <Text className="text-[10px] font-bold text-muted">
               own access point
             </Text>
           </View>
@@ -338,7 +344,7 @@ export function CarProfileCard({
           />
         </View>
         {!signedIn && (
-          <Text className="mt-2 text-[11px] leading-4 text-amber-700">
+          <Text className="mt-2 text-[11px] leading-4 text-gold">
             Sign in to mirror this profile to your account — it then restores
             automatically on any phone that links this car.
           </Text>
@@ -372,8 +378,8 @@ export function CarProfileCard({
                 </View>
               ))}
               {routers.length > 6 && (
-                <View className="rounded-full bg-slate-100 px-2.5 py-1">
-                  <Text className="text-[10px] font-semibold text-slate-500">
+                <View className="rounded-full bg-mist px-2.5 py-1">
+                  <Text className="text-[10px] font-semibold text-muted">
                     +{routers.length - 6}
                   </Text>
                 </View>
@@ -393,9 +399,9 @@ export function CarProfileCard({
             {history.slice(0, 4).map((h) => (
               <View
                 key={h.ssid}
-                className="rounded-full bg-slate-100 px-2.5 py-1"
+                className="rounded-full bg-mist px-2.5 py-1"
               >
-                <Text className="text-[10px] font-semibold text-slate-600">
+                <Text className="text-[10px] font-semibold text-muted">
                   {h.ssid}
                 </Text>
               </View>

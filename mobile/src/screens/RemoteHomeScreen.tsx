@@ -46,46 +46,26 @@ const PROJECTS: { slug: string; name: string; body: string; icon: IconName }[] =
   },
 ];
 
-const GUARANTEES: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: "wifi",
-    title: "Bluetooth link",
-    body: "Pair straight from the phone — no router needed.",
-  },
-  {
-    icon: "wifi",
-    title: "Wi-Fi or hotspot",
-    body: "Join a router or the car's own access point.",
-  },
-  {
-    icon: "shield",
-    title: "Device safety",
-    body: "Auto-disconnect and secure mode when link drops.",
-  },
-  {
-    icon: "clock",
-    title: "Connection history",
-    body: "Last link times and reconnect status.",
-  },
-];
+// AUDIT-2026-12-09 (R-12): the "Built for the bench" link-guarantee grid and
+// the footer note were a second, static explanation of connection behaviour
+// that the Control panel / Remote deck already owns live. Removed from Home:
+// this page is a launcher, not a feature brochure.
 
 export function RemoteHomeScreen() {
   const navigation = useNavigation<Nav>();
   const accent = useAccentColor();
   const { isSignedIn, user, isPro, isStaff, setAuthSheetOpen } = useApp();
 
+  // AUDIT-2026-12-09 (R-13): "Control panel" was listed here as well as the
+  // hero's "Open control panel" button and the Projects tab — three entries to
+  // the same deck. The hero owns that action; Start here keeps the two routes
+  // that exist nowhere else on Home.
   const quickActions: {
     icon: IconName;
     title: string;
     body: string;
     onPress: () => void;
   }[] = [
-    {
-      icon: "target",
-      title: "Control panel",
-      body: "Pick a machine and open its deck.",
-      onPress: () => navigation.navigate("Main", { screen: "Projects" }),
-    },
     {
       icon: "link",
       title: "Connect a device",
@@ -209,53 +189,32 @@ export function RemoteHomeScreen() {
         </Text>
         <Text className="text-[10px] font-bold text-muted">Tap to open</Text>
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
-      >
+      {/* AUDIT-2026-12-09 (R-14): this was a horizontal carousel whose third
+          card (Drones) was clipped by the screen edge — text cut mid-word.
+          Full-width rows show every deck completely and match the Start-here
+          cards directly above. */}
+      <View className="px-4">
         {PROJECTS.map((deck) => (
           <Pressable
             key={deck.slug}
             onPress={() => navigation.navigate("Tools", { category: deck.slug })}
             accessibilityRole="button"
             accessibilityLabel={`Open the ${deck.name} deck`}
-            className="w-44 rounded-2xl border border-line bg-card p-4 active:bg-mist"
+            className="mb-2 flex-row items-center gap-3 rounded-2xl border border-line bg-card p-4 active:bg-mist"
           >
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy/10">
+            <View className="h-11 w-11 items-center justify-center rounded-xl bg-mist">
               <Feather name={deck.icon} size={18} color={accent} />
             </View>
-            <Text className="mt-3 font-display text-base font-bold text-ink">
-              {deck.name}
-            </Text>
-            <Text className="mt-1 text-[11px] leading-4 text-muted">
-              {deck.body}
-            </Text>
-            <View className="mt-3 flex-row items-center gap-1">
-              <Text className="text-[11px] font-black uppercase tracking-wide text-navy">
-                Open deck
+            <View className="min-w-0 flex-1">
+              <Text className="font-display text-base font-bold text-ink">
+                {deck.name}
               </Text>
-              <Feather name="arrow-right" size={12} color={accent} />
+              <Text className="mt-0.5 text-[11px] leading-4 text-muted">
+                {deck.body}
+              </Text>
             </View>
+            <Feather name="arrow-right" size={16} color={accent} />
           </Pressable>
-        ))}
-      </ScrollView>
-
-      {/* ---- Link guarantees ---- */}
-      <Text className="mb-2 mt-7 px-5 text-[11px] font-black uppercase tracking-[.18em] text-muted">
-        Built for the bench
-      </Text>
-      <View className="flex-row flex-wrap px-3">
-        {GUARANTEES.map((item) => (
-          <View key={item.title} className="w-1/2 p-1">
-            <View className="h-full rounded-2xl border border-line bg-card p-3.5">
-              <Feather name={item.icon} size={16} color={accent} />
-              <Text className="mt-2 text-xs font-bold text-ink">{item.title}</Text>
-              <Text className="mt-1 text-[11px] leading-4 text-muted">
-                {item.body}
-              </Text>
-            </View>
-          </View>
         ))}
       </View>
 
@@ -325,10 +284,6 @@ export function RemoteHomeScreen() {
         </View>
       </View>
 
-      <Text className="mt-5 px-5 text-center text-[11px] leading-4 text-muted">
-        Keep the car on a stable supply while driving. Link switching and
-        fail-safe behavior are explained in the Control panel.
-      </Text>
     </ScrollView>
   );
 }

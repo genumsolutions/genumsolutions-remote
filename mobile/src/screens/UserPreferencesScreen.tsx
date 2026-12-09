@@ -309,17 +309,17 @@ export function UserPreferencesScreen() {
       ) : (
         <>
           {offline && (
-            <Text className="mt-3 rounded-xl bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700">
+            <Text className="mt-3 rounded-xl bg-gold/10 px-4 py-2 text-xs font-semibold text-gold">
               Offline — showing your last saved profiles.
             </Text>
           )}
           {saved && (
-            <Text className="mt-3 rounded-xl bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700">
+            <Text className="mt-3 rounded-xl bg-success-soft px-4 py-2 text-xs font-bold text-success">
               Profile saved.
             </Text>
           )}
           {error !== "" && (
-            <Text className="mt-3 rounded-xl bg-red-50 px-4 py-2 text-xs font-bold text-red-600">
+            <Text className="mt-3 rounded-xl bg-danger-soft px-4 py-2 text-xs font-bold text-danger">
               {error}
             </Text>
           )}
@@ -333,14 +333,14 @@ export function UserPreferencesScreen() {
                   My projects ({devices.length})
                 </Text>
                 {devicesOffline ? (
-                  <View className="ml-auto rounded-full bg-amber-100 px-2 py-0.5">
-                    <Text className="text-[10px] font-bold text-amber-700">
+                  <View className="ml-auto rounded-full bg-gold/20 px-2 py-0.5">
+                    <Text className="text-[10px] font-bold text-gold">
                       offline — phone memory
                     </Text>
                   </View>
                 ) : (
-                  <View className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5">
-                    <Text className="text-[10px] font-bold text-emerald-700">
+                  <View className="ml-auto rounded-full bg-success-soft px-2 py-0.5">
+                    <Text className="text-[10px] font-bold text-success">
                       synced
                     </Text>
                   </View>
@@ -354,7 +354,7 @@ export function UserPreferencesScreen() {
               ) : devices.length === 0 ? (
                 <View className="mt-3 rounded-2xl border border-line bg-card p-4">
                   <Text className="text-sm text-muted">
-                    No devices yet — connect a car from the Control Panel and it
+                    No devices yet — connect a car from the Projects tab and it
                     appears here automatically, whichever way you linked it.
                   </Text>
                 </View>
@@ -390,8 +390,8 @@ export function UserPreferencesScreen() {
                           )}
                         </View>
                         {device.mirrored ? (
-                          <View className="ml-2 shrink-0 rounded-full bg-emerald-100 px-2 py-0.5">
-                            <Text className="text-[10px] font-bold text-emerald-700">
+                          <View className="ml-2 shrink-0 rounded-full bg-success-soft px-2 py-0.5">
+                            <Text className="text-[10px] font-bold text-success">
                               synced
                             </Text>
                           </View>

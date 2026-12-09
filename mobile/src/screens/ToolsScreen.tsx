@@ -318,8 +318,12 @@ export function ToolsScreen() {
           the ScrollView for exactly that reason. */}
       {showPageTitle && (
         <View className="border-b border-line bg-card px-4 pb-3 pt-2">
+          {/* AUDIT-2026-12-09 (R-15): the Projects TAB used to be headed
+              "Control Panel", the same words as the Home CTA and the stacked
+              route — the tab should name itself. The pushed stack screen keeps
+              its native "Control Panel" title (showPageTitle is false there). */}
           <Text className="font-display text-xl font-bold text-ink">
-            Control Panel
+            Projects
           </Text>
         </View>
       )}
@@ -337,9 +341,13 @@ export function ToolsScreen() {
             connections live in the Remote screen (Phase 2 + the 2026-10-12
             device round): the category pills, the detail card and the deck CTA
             ARE the page's main action, so the catalogue leads again. */}
-        <Text className="mt-6 text-[11px] font-bold uppercase tracking-[0.24em] text-navy">
-          Projects
-        </Text>
+        {/* On the tab the pinned title already says Projects; this kicker only
+            adds context under the stack screen's "Control Panel" header. */}
+        {!showPageTitle && (
+          <Text className="text-[11px] font-bold uppercase tracking-[0.24em] text-navy">
+            Projects
+          </Text>
+        )}
 
         {/* Category selector — grouped by KIND (control-panel kinds plan §2): two slim
             section headers above the same 7 pills in the SAME order as before.
@@ -527,9 +535,14 @@ export function ToolsScreen() {
         {/* About this project — the page ENDS here (owner 2026-09-29: the
           teaching card after it is gone). ①: folded behind a disclosure so
           the page ends on CONTROL, not reading material. */}
-        <SectionDisclosure title="About this project">
+        {/* AUDIT-2026-12-09 (R-16): this was wrapped in a
+            "About this project" disclosure while ProjectInfo renders its own
+            "About this project" header — the page showed the same section
+            title twice. ProjectInfo already collapses, so it is rendered
+            directly. */}
+        <View className="mt-6">
           <ProjectInfo mode={activeMode} categorySlug={category.slug} />
-        </SectionDisclosure>
+        </View>
       </ScrollView>
     </View>
   );

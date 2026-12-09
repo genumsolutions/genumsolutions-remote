@@ -31,6 +31,7 @@ export function BrandHeader() {
     setUpdatePill,
     appUpdated,
     setAppUpdated,
+    themeMode,
   } = useApp();
   const nav = useNavigation<RootNav>();
 
@@ -42,7 +43,16 @@ export function BrandHeader() {
     .join("");
 
   return (
-    <View style={{ paddingTop: insets.top }} className="bg-navy">
+    // AUDIT-2026-12-09 (R-10): the brand bar used `bg-navy`, which in the
+    // cockpit theme is the ACTION blue (#2563eb) — a bright slab above a
+    // near-black app. Cockpit uses the card surface instead and separates with
+    // a hairline; the light/dark themes keep their navy brand bar.
+    <View
+      style={{ paddingTop: insets.top }}
+      className={
+        themeMode === "cockpit" ? "border-b border-line bg-card" : "bg-navy"
+      }
+    >
       <View className="flex-row items-center justify-between px-3 pb-2.5 pt-1.5">
         <Pressable
           onPress={() => nav.navigate("Main", { screen: "Home" })}

@@ -117,7 +117,10 @@ export function ProjectInfo({
                   key={m.id}
                   onPress={() => setSelectedModeId(m.id)}
                   className={`flex-shrink-0 flex-row items-center gap-1 rounded-full border px-3 py-1.5 ${
-                    isActive ? "border-navy bg-navy" : "border-line bg-white"
+                    // AUDIT-2026-12-09 (R-17): inactive mode pills used
+                    // bg-white with near-white ink on the dark cockpit card,
+                    // so every unselected mode read as a blank chip.
+                    isActive ? "border-navy bg-navy" : "border-line bg-card"
                   }`}
                   accessibilityRole="button"
                   accessibilityLabel={`${m.name}${!isAvailable ? " (Coming Soon)" : ""}`}
@@ -128,8 +131,8 @@ export function ProjectInfo({
                     {m.token}
                   </Text>
                   {!isAvailable && (
-                    <View className="rounded-full bg-amber-100 px-1.5 py-0.5">
-                      <Text className="text-[8px] font-black uppercase text-amber-700">
+                    <View className="rounded-full bg-gold/20 px-1.5 py-0.5">
+                      <Text className="text-[8px] font-black uppercase text-gold">
                         Coming soon
                       </Text>
                     </View>
@@ -168,8 +171,8 @@ export function ProjectInfo({
               {selectedMode.blurb}
             </Text>
             {!isCarModeBuilt(selectedMode) && (
-              <View className="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
-                <Text className="text-[11px] font-bold text-amber-700">
+              <View className="mt-3 rounded-lg bg-gold/10 border border-gold/40 px-3 py-2">
+                <Text className="text-[11px] font-bold text-gold">
                   {selectedMode.token === "MAN"
                     ? "RF-manual needs the RF handset (not bundled with any GENUM car). Selectable from the remote — the handset makes it drive."
                     : "Not built yet. Selectable from the remote — the car shows its own COMING SOON frame."}
