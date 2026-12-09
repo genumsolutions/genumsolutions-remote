@@ -133,7 +133,7 @@ export function AccountScreen() {
             </View>
             {isStaff ? (
               <View className="rounded-full bg-gold/25 px-3 py-1">
-                <Text className="text-[10px] font-black uppercase tracking-wide text-amber-100">
+                <Text className="text-[10px] font-black uppercase tracking-wide text-white">
                   {isOwner ? "Owner" : isAdmin ? "Admin" : "Staff"}
                 </Text>
               </View>
