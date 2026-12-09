@@ -102,8 +102,8 @@ function DpadCell({
         active
           ? "bg-blue-600 border-2 border-blue-300"
           : enabled
-            ? "border-2 border-slate-300 bg-slate-100 dark:border-white/25 dark:bg-white/8"
-            : "border border-slate-200 bg-slate-50 opacity-40 dark:border-white/10 dark:bg-white/3"
+            ? "border-2 border-border bg-mist"
+            : "border border-line bg-mist opacity-40"
       }`}
       style={{ aspectRatio: 1 }}
     >
@@ -769,7 +769,7 @@ function DualJoystick({
                     top: Math.max(4, c.cy - radius - 26),
                   }}
                 >
-                  <Text className="text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-slate-300">
+                  <Text className="text-[9px] font-black uppercase tracking-[0.22em] text-muted">
                     {tag}
                   </Text>
                 </View>

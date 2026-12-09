@@ -40,7 +40,7 @@ export function DeckCard({
 }) {
   return (
     <View
-      className="min-h-0 min-w-0 rounded-2xl border border-line bg-card p-3 shadow-card dark:bg-black/20"
+      className="min-h-0 min-w-0 rounded-2xl border border-line bg-card p-3 shadow-card"
       style={flex ? { flex } : undefined}
     >
       {children}
@@ -67,7 +67,7 @@ export function DeckSwitch({
         <Feather name={tile.icon as any} size={16} color="#64748b" />
         <Text
           numberOfLines={1}
-          className="text-xs font-bold uppercase tracking-wide text-ink dark:text-white"
+          className="text-xs font-bold uppercase tracking-wide text-ink"
         >
           {tile.label}
         </Text>

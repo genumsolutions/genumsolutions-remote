@@ -191,7 +191,7 @@ const TAB_MIN_WIDTH = 96;
 // /admin, so the app must not render it for a customer either (deep link, or a
 // screen left on the stack after a role change).
 export function AdminScreen() {
-  const { isStaff } = useApp();
+  const { isStaff, isSignedIn, setAuthSheetOpen } = useApp();
   if (!isStaff) {
     return (
       <View className="flex-1 items-center justify-center bg-surface px-8">
@@ -205,6 +205,17 @@ export function AdminScreen() {
           The admin dashboard is for GENUM staff accounts. Sign in with a staff,
           admin, or owner account to continue.
         </Text>
+        {/* AUDIT-2026-12-09: signed-out visitors had no way to sign in from
+            here; signed-in non-staff just need the explanation above. */}
+        {isSignedIn ? null : (
+          <Pressable
+            onPress={() => setAuthSheetOpen(true)}
+            accessibilityRole="button"
+            className="mt-6 rounded-2xl bg-navy px-8 py-3.5 active:bg-navy-dark"
+          >
+            <Text className="text-sm font-bold text-white">Sign in</Text>
+          </Pressable>
+        )}
       </View>
     );
   }

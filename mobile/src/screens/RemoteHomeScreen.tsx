@@ -144,6 +144,14 @@ export function RemoteHomeScreen() {
             <HeroPill label={isPro ? "Full access" : "Free"} tone="plain" />
             {isStaff ? <HeroPill label="Staff" tone="gold" /> : null}
           </View>
+          {/* AUDIT-2026-12-09 (R-08): the two pills above were never
+              explained. One line under them says what each state buys. */}
+          <Text className="mt-2 max-w-[290px] text-[11px] leading-4 text-white/60">
+            {isSignedIn
+              ? "Synced — robots and preferences follow your account."
+              : "Local only — stored on this device until you sign in."}{" "}
+            {isPro ? "Full access covers every control." : "Free plan."}
+          </Text>
 
           <Pressable
             onPress={() => navigation.navigate("Tools")}

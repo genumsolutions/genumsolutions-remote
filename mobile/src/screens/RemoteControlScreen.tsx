@@ -508,7 +508,7 @@ function ValueStrip({
 
       <Text
 
-        className={`w-7 shrink-0 text-right font-mono text-[12px] font-bold ${highlight ? "text-navy-dark" : "text-ink dark:text-white"}`}
+        className={`w-7 shrink-0 text-right font-mono text-[12px] font-bold ${highlight ? "text-navy-dark" : "text-ink"}`}
 
       >
 
@@ -1424,9 +1424,9 @@ export function RemoteControlScreen({ navigation }: Props) {
 
             tone === "amber"
 
-              ? "border-amber-400 bg-white dark:border-amber-300 dark:bg-slate-900"
+              ? "border-amber-400 bg-card"
 
-              : "border-sky-400 bg-white dark:border-sky-300 dark:bg-slate-900"
+              : "border-sky-400 bg-card"
 
           }`}
 
@@ -1440,9 +1440,9 @@ export function RemoteControlScreen({ navigation }: Props) {
 
               tone === "amber"
 
-                ? "text-amber-900 dark:text-amber-100"
+                ? "text-gold-dark"
 
-                : "text-sky-900 dark:text-sky-100"
+                : "text-navy"
 
             }`}
 
@@ -1522,7 +1522,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
       linkPrompt.title,
 
-      <Text className="text-[13px] leading-5 text-amber-800 dark:text-amber-200">
+      <Text className="text-[13px] leading-5 text-gold">
 
         {linkPrompt.body}
 
@@ -1660,7 +1660,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
             <View className="rounded-full border border-line bg-card px-4 py-2.5">
 
-              <Text className="text-sm font-bold text-ink dark:text-white">
+              <Text className="text-sm font-bold text-ink">
 
                 {backLabel}
 
@@ -1724,7 +1724,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                 numberOfLines={1}
 
-                className="min-w-0 shrink text-[12px] font-bold text-navy dark:text-sky-300"
+                className="min-w-0 shrink text-[12px] font-bold text-navy"
 
               >
 
@@ -2278,7 +2278,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
               {isDrone ? (
 
-                <View className="h-full rounded-2xl border border-line bg-card p-3 shadow-card dark:bg-black/20">
+                <View className="h-full rounded-2xl border border-line bg-card p-3 shadow-card">
 
                   <DroneControls
 
@@ -2420,7 +2420,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
               ) : (
 
-                <View className="h-full rounded-2xl border border-line bg-card p-3 shadow-card dark:bg-black/20">
+                <View className="h-full rounded-2xl border border-line bg-card p-3 shadow-card">
 
                   <SensorGrid
 
@@ -2652,7 +2652,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                     numberOfLines={2}
 
-                    className="text-lg font-black uppercase tracking-wide text-ink dark:text-white"
+                    className="text-lg font-black uppercase tracking-wide text-ink"
 
                   >
 
@@ -2672,7 +2672,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                     </Text>
 
-                    <Text className="font-mono text-base font-bold text-ink dark:text-white">
+                    <Text className="font-mono text-base font-bold text-ink">
 
                       {speed}
 
@@ -2694,7 +2694,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                         </Text>
 
-                        <Text className="font-mono text-base font-bold text-ink dark:text-white">
+                        <Text className="font-mono text-base font-bold text-ink">
 
                           {tripAvg || "—"}
 
@@ -2710,7 +2710,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                         </Text>
 
-                        <Text className="font-mono text-base font-bold text-ink dark:text-white">
+                        <Text className="font-mono text-base font-bold text-ink">
 
                           {maxSteer ? `${maxSteer}°` : "—"}
 
@@ -2734,7 +2734,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                       numberOfLines={1}
 
-                      className="font-mono text-base font-bold text-ink dark:text-white"
+                      className="font-mono text-base font-bold text-ink"
 
                     >
 
@@ -2758,7 +2758,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                         numberOfLines={1}
 
-                        className="font-mono text-base font-bold text-ink dark:text-white"
+                        className="font-mono text-base font-bold text-ink"
 
                       >
 
@@ -3080,7 +3080,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                   <View className="flex-row items-center gap-2">
 
-                    <Text className="font-mono text-[10px] font-bold text-ink dark:text-white">
+                    <Text className="font-mono text-[10px] font-bold text-ink">
 
                       {steerLimit}°
 
@@ -3124,7 +3124,7 @@ export function RemoteControlScreen({ navigation }: Props) {
 
                   <View className="flex-row items-center gap-2">
 
-                    <Text className="font-mono text-[10px] font-bold text-ink dark:text-white">
+                    <Text className="font-mono text-[10px] font-bold text-ink">
 
                       {trim > 0 ? `+${trim}` : trim}°
 

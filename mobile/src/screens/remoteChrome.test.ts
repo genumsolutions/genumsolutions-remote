@@ -151,10 +151,12 @@ describe("U-113 P2 — the Remote chrome rebuild", () => {
   it("issue 14: prompts are opaque, high-contrast cards with honest copy", () => {
     // Solid surface in BOTH themes + border-2 + shadow: nothing translucent
     // the screen text can read through (the old bg-*-50 tint merged with it).
-    // Both tones carry the same solid pair — checking the tokens, not their
-    // order inside the template literal.
-    expect(screen).toContain("bg-white");
-    expect(screen).toContain("dark:bg-slate-900");
+    // AUDIT-2026-12-09 (R-01): the opaque surface is the `bg-card` TOKEN, which
+    // already flips light → dark, instead of a `dark:bg-slate-900` override
+    // (the `dark:` variant is not the theme mechanism in this app — cockpit is
+    // a data-theme, and the tokens carry every theme).
+    expect(screen).toContain("bg-card");
+    expect(screen).not.toContain("dark:bg-slate-900");
     expect(screen).toContain("border-2");
     expect(screen).toContain("shadow-2xl");
     // The old translucent card surfaces are gone.

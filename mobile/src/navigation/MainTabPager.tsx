@@ -114,6 +114,9 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
     TAB_ORDER.indexOf(initialTab(route.params?.screen)),
   );
 
+  // Web fallback (no pager module) renders just the active tab.
+  const ActiveTab = screens[page];
+
   // Derive the page from the `screen` param so external tab switches land.
   const syncToParam = useCallback(() => {
     const target = TAB_ORDER.indexOf(initialTab(route.params?.screen));
@@ -217,18 +220,12 @@ export function MainTabPager({ screens }: MainTabPagerProps) {
           })}
         </PagerView>
       ) : (
-        // Web fallback: render all tabs stacked (vertical tab list) so every
-        // route is reachable in web preview without the native pager crash.
-        <View className="flex-1 overflow-y-auto">
-          {TAB_ORDER.map((key) => {
-            const active = key === page;
-            const Screen = screens[key];
-            return (
-              <View key={key} className="flex-1 border-b border-line">
-                <Screen />
-              </View>
-            );
-          })}
+        // Web fallback: the pager module cannot load on web, so render ONLY the
+        // active tab - the same one-tab-at-a-time behaviour native has. The old
+        // version stacked every screen at once, which made web previews (and
+        // the /app x-base preview) show four screens glued together.
+        <View key={page} className="flex-1">
+          <ActiveTab />
         </View>
       )}
 

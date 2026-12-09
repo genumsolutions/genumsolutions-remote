@@ -27,8 +27,11 @@ import { FloatingRemoteButton } from "../components/FloatingRemoteButton";
 import { withErrorBoundary } from "../components/withErrorBoundary";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useNavigation } from "@react-navigation/native";
+import { useColorScheme } from "react-native";
 import type { RootStackParamList } from "./types";
 import { useAccentColor } from "../theme/accent";
+import { chromeFor } from "../theme/chrome";
+import { useApp } from "../context/AppContext";
 
 // Each screen gets its own error boundary so a crash in one screen shows a
 // friendly fallback instead of killing the whole app. Defined at module scope
@@ -81,12 +84,24 @@ function MainTabs() {
 
 export function RootNavigator() {
   const accent = useAccentColor();
+  // AUDIT-2026-12-09 (R-05): chrome follows the app theme. The stack content
+  // background and every header bar used to stay white inside the dark
+  // cockpit app, so "Control Panel" / "Admin" floated on a light slab above a
+  // near-black screen. Both now come from theme/chrome.ts, which mirrors the
+  // global.css tokens (cockpit surface #070e19, card #0e1929, ink #e9f0fa).
+  const { themeMode } = useApp();
+  const scheme = useColorScheme();
+  const chrome = chromeFor(themeMode, scheme);
   return (
     <ErrorBoundary label="App">
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: "#ffffff" },
+          contentStyle: { backgroundColor: chrome.surface },
+          headerStyle: { backgroundColor: chrome.card },
+          headerTitleStyle: { color: chrome.ink },
+          headerTintColor: accent,
+          headerBackTitle: "Back",
         }}
       >
         <Stack.Screen name="Main" component={MainTabsSafe} />

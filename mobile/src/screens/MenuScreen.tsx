@@ -7,7 +7,14 @@
 // legal documents every install needs.
 // =====================================================================
 import React, { useCallback, useEffect, useState } from "react";
-import { ScrollView, Text, View, Pressable, Switch } from "react-native";
+import {
+  Linking,
+  ScrollView,
+  Text,
+  View,
+  Pressable,
+  Switch,
+} from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
@@ -20,6 +27,8 @@ import {
 } from "../services/biometricsService";
 import { loadHapticsPref, setHapticsEnabled } from "../services/hapticsService";
 import { useAccentColor } from "../theme/accent";
+import { installedAppVersion } from "../services/updateService";
+import { company } from "../config/company";
 
 type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -121,6 +130,11 @@ export function MenuScreen() {
             void setHapticsEnabled(!hapticsOn);
           }}
           right={
+            /* AUDIT-2026-12-09 (R-07): the blue accent below is what NATIVE
+               renders. The web preview shows a teal thumb because
+               react-native-web reads `activeTrackColor`, which React Native's
+               SwitchProps does not type — a preview-only artifact, not a
+               device bug, so the native prop stays as the source of truth. */
             <Switch
               value={hapticsOn}
               onValueChange={(on) => {
@@ -168,6 +182,34 @@ export function MenuScreen() {
           />
         </MenuGroup>
       ) : null}
+
+      {/* AUDIT-2026-12-09 (R-09): the remote Menu had no Help, About or
+          Legal entries, so a user could only reach the policies by deep link.
+          "Help & support" opens the company mailbox; About carries the real
+          installed version (native build, not the JS constant). */}
+      <MenuGroup title="Support & legal">
+        <MenuItem
+          icon="mail"
+          label="Help & support"
+          hint={company.email}
+          onPress={() => void Linking.openURL(`mailto:${company.email}`)}
+        />
+        <MenuItem
+          icon="shield"
+          label="Privacy policy"
+          onPress={() => navigation.push("Legal", { doc: "privacy" })}
+        />
+        <MenuItem
+          icon="file-text"
+          label="Terms of service"
+          onPress={() => navigation.push("Legal", { doc: "terms" })}
+        />
+        <MenuItem
+          icon="info"
+          label="About GENUM Remote"
+          hint={`Version ${installedAppVersion()} · ${company.shortName}`}
+        />
+      </MenuGroup>
 
       <Text className="mt-6 px-5 text-center text-[11px] leading-4 text-muted">
         GENUM Remote controls GENUM hardware only. Shopping, projects and

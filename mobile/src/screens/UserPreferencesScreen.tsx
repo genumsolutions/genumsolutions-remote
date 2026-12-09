@@ -64,7 +64,7 @@ function parseValue(raw: string): string | number | boolean {
 
 export function UserPreferencesScreen() {
   const accent = useAccentColor();
-  const { user, isSignedIn, isPro } = useApp();
+  const { user, isSignedIn, isPro, setAuthSheetOpen } = useApp();
   const [rows, setRows] = useState<RobotSettingRow[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -249,6 +249,15 @@ export function UserPreferencesScreen() {
         <Text className="mt-1 text-center text-sm text-muted">
           Robot preference profiles are saved to your GENUM account.
         </Text>
+        {/* AUDIT-2026-12-09: this gate used to be a dead end - it said "sign in
+            required" but offered no way to do it. */}
+        <Pressable
+          onPress={() => setAuthSheetOpen(true)}
+          accessibilityRole="button"
+          className="mt-6 rounded-2xl bg-navy px-8 py-3.5 active:bg-navy-dark"
+        >
+          <Text className="text-sm font-bold text-white">Sign in</Text>
+        </Pressable>
       </View>
     );
   }

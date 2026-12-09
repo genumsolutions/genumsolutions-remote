@@ -286,7 +286,7 @@ export function CarProfileCard({
       {/* Last-saved drive settings — what sync restores on the next link.
           Mode-specific: steer/trim rows only render for cars that use them
           (2WD1M servo steer; 4WD4M trim; self-balance shows mode + speed). */}
-      <View className="mt-3 rounded-lg bg-slate-50 p-2.5">
+      <View className="mt-3 rounded-lg bg-mist p-2.5">
         <View className="flex-row items-center gap-1">
           <Text className="text-[11px] font-bold uppercase tracking-wide text-muted">
             Last saved on this car

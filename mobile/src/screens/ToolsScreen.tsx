@@ -126,6 +126,13 @@ const CAPABILITY_LABELS: Record<string, string> = {
 export function ToolsScreen() {
   const accent = useAccentColor();
   const route = useRoute<Route>();
+  // AUDIT-2026-12-09 (R-06): this screen renders in TWO places — the Projects
+  // tab (inside Main, which has no native header) and the pushed "Tools" stack
+  // screen (which shows a native "Control Panel" header). The pinned in-body
+  // title is the tab's only chrome, so keep it there and drop it on the stack
+  // route, where it duplicated the header. `useRoute()` resolves to "Main" in
+  // the tab and "Tools" on the stacked screen.
+  const showPageTitle = route.name !== "Tools";
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -309,11 +316,13 @@ export function ToolsScreen() {
           content — so the title is always in the same place, the dashboard
           always starts directly beneath it, and neither moves. It sits OUTSIDE
           the ScrollView for exactly that reason. */}
-      <View className="border-b border-line bg-card px-4 pb-3 pt-2">
-        <Text className="font-display text-xl font-bold text-ink">
-          Control Panel
-        </Text>
-      </View>
+      {showPageTitle && (
+        <View className="border-b border-line bg-card px-4 pb-3 pt-2">
+          <Text className="font-display text-xl font-bold text-ink">
+            Control Panel
+          </Text>
+        </View>
+      )}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -406,7 +415,11 @@ export function ToolsScreen() {
             accessibilityLabel={`Details about ${category.name}`}
             className="mt-3 flex-row items-center gap-1.5"
           >
-            <Text className="text-xs font-bold text-sky-700 dark:text-sky-300">
+            {/* AUDIT-2026-12-09: `dark:` utilities are inert in the cockpit
+                theme (Tailwind's dark strategy is media-based and NativeWind
+                does not apply it), so this label rendered dark-blue on a dark
+                card. Theme tokens flip with the palette instead. */}
+            <Text className="text-xs font-bold text-navy">
               {showCategoryDetails ? "Hide details" : "Details"}
             </Text>
             <Feather
