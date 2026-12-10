@@ -2578,6 +2578,9 @@ function ProjectTab({
   const [saving, setSaving] = useState(false);
   const [page, setPage] = useState(1);
   const [preview, setPreview] = useState<AdminProduct | null>(null);
+  const [projectEditorTab, setProjectEditorTab] = useState<
+    "details" | "components" | "pricing"
+  >("details");
   const PAGE_SIZE = 6;
   const categories = [
     "All",
@@ -2597,6 +2600,10 @@ function ProjectTab({
   React.useEffect(() => {
     setPage(1);
   }, [category, query]);
+
+  React.useEffect(() => {
+    setProjectEditorTab("details");
+  }, [editing?.id]);
 
   // ── U-45 Phase 2 (2026-09-27): component linker for the OPEN project —
   // mirror of the website's AdminProjectPackages linker. Suggestions run the
@@ -2796,44 +2803,62 @@ function ProjectTab({
   });
 
   if (editing) {
+    const isSavedProject =
+      editing.productType === "Project package" && !!editing.id;
     return (
       <View className="flex-1">
-        <ProductEditor
-          product={editing}
-          onChange={onChange}
-          saving={saving}
-          onSave={() => {
-            if (saving) return;
-            setSaving(true);
-            void onSaveProduct(editing)
-              .then((saved) => {
-                if (saved) onChange(null);
-              })
-              .finally(() => setSaving(false));
-          }}
-          onCancel={() => onChange(null)}
-          isNew={isNew}
-          categoryOptions={categories.filter((c) => c !== "All")}
-          pricingCard={
-            pricingProjectId ? (
-              <ProjectPricingCard
-                pricing={projectPricing}
-                estimate={pricingEstimate}
-                busy={pricingBusy}
-                canApprove={canDelete}
-                componentCount={linkerLinks.length}
-                onChange={setProjectPricing}
-                onSave={() => void saveProjectPricing_()}
-                onToggleApproval={() => void toggleProjectPricingApproval_()}
-              />
-            ) : null
-          }
-        />
-        {/* U-45 Phase 2: the linker card — only meaningful for a SAVED
-            project row (links hang off its id). Mirrors the website's
-            AdminProjectPackages linker: pre-filled list, qty editing,
-            remove, suggestion chips, explicit save. */}
-        {editing.productType === "Project package" && editing.id ? (
+        {/* Sub-tabs for the project editor: Details / Components / Pricing.
+            Components and Pricing only apply to saved project packages. */}
+        <View className="mb-3 flex-row flex-wrap gap-2 px-4 pt-4">
+          {[
+            { key: "details" as const, label: "Details" },
+            ...(isSavedProject
+              ? [
+                  { key: "components" as const, label: "Components" },
+                  { key: "pricing" as const, label: "Pricing" },
+                ]
+              : []),
+          ].map((t) => (
+            <Pressable
+              key={t.key}
+              onPress={() => setProjectEditorTab(t.key)}
+              className={`rounded-full px-4 py-1.5 ${
+                projectEditorTab === t.key
+                  ? "bg-navy"
+                  : "border border-line bg-card"
+              }`}
+            >
+              <Text
+                className={`text-xs font-black ${
+                  projectEditorTab === t.key ? "text-white" : "text-ink"
+                }`}
+              >
+                {t.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {projectEditorTab === "details" && (
+          <ProductEditor
+            product={editing}
+            onChange={onChange}
+            saving={saving}
+            onSave={() => {
+              if (saving) return;
+              setSaving(true);
+              void onSaveProduct(editing)
+                .then((saved) => {
+                  if (saved) onChange(null);
+                })
+                .finally(() => setSaving(false));
+            }}
+            onCancel={() => onChange(null)}
+            isNew={isNew}
+            categoryOptions={categories.filter((c) => c !== "All")}
+            pricingCard={null}
+          />
+        )}
+        {projectEditorTab === "components" && isSavedProject && (
           <ComponentLinkerCard
             links={linkerLinks}
             suggestions={linkerSuggestions}
@@ -2842,7 +2867,19 @@ function ProjectTab({
             onLinksChange={setLinkerLinks}
             onSave={() => void saveComponentLinks()}
           />
-        ) : null}
+        )}
+        {projectEditorTab === "pricing" && isSavedProject && (
+          <ProjectPricingCard
+            pricing={projectPricing}
+            estimate={pricingEstimate}
+            busy={pricingBusy}
+            canApprove={canDelete}
+            componentCount={linkerLinks.length}
+            onChange={setProjectPricing}
+            onSave={() => void saveProjectPricing_()}
+            onToggleApproval={() => void toggleProjectPricingApproval_()}
+          />
+        )}
       </View>
     );
   }
