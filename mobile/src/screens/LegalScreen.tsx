@@ -176,7 +176,7 @@ export function LegalScreen() {
       <Text className="text-xs font-black uppercase tracking-[0.24em] text-navy">
         Legal
       </Text>
-      <Text className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
+      <Text className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
         {isPrivacy ? "Privacy Policy" : "Terms of Service"}
       </Text>
       <Text className="mt-2 text-sm text-muted">Last updated: August 2026</Text>

@@ -28,7 +28,7 @@ export function LearningScreen() {
         <Text className="text-xs font-black uppercase tracking-[0.24em] text-navy">
           Learning
         </Text>
-        <Text className="mt-2 font-display text-3xl font-bold text-ink">
+        <Text className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
           Build, test, and understand.
         </Text>
         <Text className="mt-3 text-base leading-7 text-muted">
