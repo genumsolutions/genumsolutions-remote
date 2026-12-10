@@ -4,10 +4,11 @@
 // so both clients always show the same latest posts, with the bundled
 // posts as an offline fallback.
 // =====================================================================
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
+  RefreshControl,
   ScrollView,
   Text,
   View,
@@ -27,28 +28,50 @@ export function JournalScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList, "Journal">>();
   const [posts, setPosts] = useState<JournalPost[]>(LOCAL_JOURNAL_POSTS);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
+    try {
+      const latest = await getJournalPosts();
+      setPosts(latest && latest.length ? latest : LOCAL_JOURNAL_POSTS);
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Could not load the latest posts.",
+      );
+      // keep fallback posts
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      try {
-        const latest = await getJournalPosts();
-        if (active) setPosts(latest);
-      } catch {
-        // fallback posts already set
-      } finally {
-        if (active) setLoading(false);
-      }
+      if (!active) return;
+      await load(false);
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [load]);
 
   return (
     <ScrollView
       className="flex-1 bg-surface"
       contentContainerStyle={{ paddingBottom: 32 }}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void load(true)}
+          tintColor={accent}
+          colors={[accent]}
+        />
+      }
     >
       <View className="px-5 pt-6">
         <Text className="text-xs font-black uppercase tracking-[0.24em] text-navy">
@@ -66,6 +89,28 @@ export function JournalScreen() {
       {loading ? (
         <View className="items-center py-12">
           <ActivityIndicator size="large" color={accent} />
+        </View>
+      ) : error ? (
+        <View className="px-5 py-8">
+          <View className="rounded-2xl border border-line bg-card p-5">
+            <Text className="text-sm leading-6 text-muted">
+              Could not refresh the journal. Showing the saved posts.
+            </Text>
+            <Pressable
+              onPress={() => void load(true)}
+              className="mt-3 self-start rounded-full bg-navy px-4 py-2"
+            >
+              <Text className="text-xs font-black text-white">Retry</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : posts.length === 0 ? (
+        <View className="px-5 py-8">
+          <View className="rounded-2xl border border-line bg-card p-5">
+            <Text className="text-sm leading-6 text-muted">
+              No journal posts yet. Check back soon.
+            </Text>
+          </View>
         </View>
       ) : (
         <View className="px-5 py-8 gap-4">

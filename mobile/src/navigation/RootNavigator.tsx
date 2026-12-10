@@ -17,6 +17,7 @@ import { MenuScreen } from "../screens/MenuScreen";
 import { RemoteHomeScreen } from "../screens/RemoteHomeScreen";
 import { MainTabPager } from "./MainTabPager";
 import { ToolsScreen } from "../screens/ToolsScreen";
+import { RemoteProjectsScreen } from "../screens/RemoteProjectsScreen";
 import { LearningScreen } from "../screens/LearningScreen";
 import { RemoteControlScreen } from "../screens/RemoteControlScreen";
 import { DeviceSetupScreen } from "../screens/DeviceSetupScreen";
@@ -43,6 +44,10 @@ const HomeScreenSafe = withErrorBoundary(RemoteHomeScreen, "Home");
 const MenuScreenSafe = withErrorBoundary(MenuScreen, "Menu");
 const AccountScreenSafe = withErrorBoundary(AccountScreen, "Account");
 const ToolsScreenSafe = withErrorBoundary(ToolsScreen, "Tools");
+const RemoteProjectsScreenSafe = withErrorBoundary(
+  RemoteProjectsScreen,
+  "Projects",
+);
 const LearningScreenSafe = withErrorBoundary(LearningScreen, "Learning");
 const RemoteControlScreenSafe = withErrorBoundary(
   RemoteControlScreen,
@@ -78,7 +83,7 @@ function MainTabs() {
     <MainTabPager
       screens={{
         Home: HomeScreenSafe,
-        Projects: ToolsScreenSafe,
+        Projects: RemoteProjectsScreenSafe,
         Learning: LearningScreenSafe,
         Menu: MenuScreenSafe,
       }}
