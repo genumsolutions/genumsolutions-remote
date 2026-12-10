@@ -25,6 +25,9 @@ export const ADMIN_SCOPE_TABS = [
   "Dashboard",
   "Users",
   "Projects",
+  "3D Products",
+  "Content",
+  "Learning",
 ] as const satisfies readonly AdminTab[];
 
 export type AdminScopeTab = (typeof ADMIN_SCOPE_TABS)[number];

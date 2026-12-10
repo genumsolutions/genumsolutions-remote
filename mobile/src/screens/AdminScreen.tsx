@@ -161,6 +161,7 @@ type Tab =
   | "3D Products"
   | "Projects"
   | "Content"
+  | "Learning"
   | "Users"
   | "Settings";
 
@@ -1548,6 +1549,15 @@ function AdminConsole() {
               }}
               saved={contentSaved}
               saving={contentSaving}
+              canDelete={canDelete}
+            />
+            ) : null}
+          </Sub>
+        );
+      case "Learning":
+        return (
+          <Sub>
+            <LearningTab
               trainingPrograms={trainingPrograms}
               setTrainingPrograms={setTrainingPrograms}
               onSaveProgram={async (program, isNew) => {
@@ -1573,8 +1583,8 @@ function AdminConsole() {
                 await deleteAdminCurriculumHighlight(id);
               }}
               canDelete={canDelete}
+              inputClass="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
             />
-            ) : null}
           </Sub>
         );
       case "Users":
@@ -5098,18 +5108,6 @@ function ContentTab({
   onSave,
   saved,
   saving,
-  trainingPrograms,
-  setTrainingPrograms,
-  onSaveProgram,
-  onDeleteProgram,
-  pilotCostLines,
-  setPilotCostLines,
-  onSavePilotLine,
-  onDeletePilotLine,
-  curriculumHighlights,
-  setCurriculumHighlights,
-  onSaveCurriculum,
-  onDeleteCurriculum,
   canDelete,
 }: {
   siteContent: { id: number; home_title: string; home_body: string } | null;
@@ -5120,18 +5118,6 @@ function ContentTab({
   onSave: () => void;
   saved: boolean;
   saving: boolean;
-  trainingPrograms: AdminTrainingProgram[];
-  setTrainingPrograms: (p: AdminTrainingProgram[]) => void;
-  onSaveProgram: (p: AdminTrainingProgram, isNew: boolean) => void;
-  onDeleteProgram: (id: string) => void;
-  pilotCostLines: AdminPilotCostLine[];
-  setPilotCostLines: (p: AdminPilotCostLine[]) => void;
-  onSavePilotLine: (p: AdminPilotCostLine, isNew: boolean) => void;
-  onDeletePilotLine: (id: string) => void;
-  curriculumHighlights: AdminCurriculumHighlight[];
-  setCurriculumHighlights: (c: AdminCurriculumHighlight[]) => void;
-  onSaveCurriculum: (c: AdminCurriculumHighlight, isNew: boolean) => void;
-  onDeleteCurriculum: (id: string) => void;
   canDelete: boolean;
 }) {
   const inputClass =
@@ -5191,6 +5177,51 @@ function ContentTab({
           Content not loaded.
         </Text>
       )}
+    </ScrollView>
+  );
+}
+
+function LearningTab({
+  trainingPrograms,
+  setTrainingPrograms,
+  onSaveProgram,
+  onDeleteProgram,
+  pilotCostLines,
+  setPilotCostLines,
+  onSavePilotLine,
+  onDeletePilotLine,
+  curriculumHighlights,
+  setCurriculumHighlights,
+  onSaveCurriculum,
+  onDeleteCurriculum,
+  canDelete,
+  inputClass,
+}: {
+  trainingPrograms: AdminTrainingProgram[];
+  setTrainingPrograms: (p: AdminTrainingProgram[]) => void;
+  onSaveProgram: (p: AdminTrainingProgram, isNew: boolean) => void;
+  onDeleteProgram: (id: string) => void;
+  pilotCostLines: AdminPilotCostLine[];
+  setPilotCostLines: (p: AdminPilotCostLine[]) => void;
+  onSavePilotLine: (p: AdminPilotCostLine, isNew: boolean) => void;
+  onDeletePilotLine: (id: string) => void;
+  curriculumHighlights: AdminCurriculumHighlight[];
+  setCurriculumHighlights: (c: AdminCurriculumHighlight[]) => void;
+  onSaveCurriculum: (c: AdminCurriculumHighlight, isNew: boolean) => void;
+  onDeleteCurriculum: (id: string) => void;
+  canDelete: boolean;
+  inputClass: string;
+}) {
+  return (
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+    >
+      <Text className="text-base font-bold text-ink">Learning content</Text>
+      <Text className="mt-1 text-xs leading-5 text-muted">
+        Training programs, pilot cost lines and curriculum highlights shown on
+        the Learning page and app home.
+      </Text>
       <View className="mt-5">
         <TrainingProgramsManager
           programs={trainingPrograms}
