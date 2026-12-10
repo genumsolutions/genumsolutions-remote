@@ -1532,6 +1532,8 @@ export type AdminJournalPost = {
   tag: string;
   title: string;
   text: string;
+  /** Full article body; the list excerpt stays in `text`. */
+  body: string;
   active: boolean;
   sortOrder: number;
 };
@@ -1539,7 +1541,7 @@ export type AdminJournalPost = {
 export async function listAdminJournalPosts(): Promise<AdminJournalPost[]> {
   const { data, error } = await supabase
     .from("journal_posts")
-    .select("id, tag, title, text, active, sort_order")
+    .select("id, tag, title, text, body, active, sort_order")
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -1548,6 +1550,7 @@ export async function listAdminJournalPosts(): Promise<AdminJournalPost[]> {
     tag: row.tag ? String(row.tag) : "",
     title: String(row.title ?? ""),
     text: row.text ? String(row.text) : "",
+    body: row.body ? String(row.body) : "",
     active: row.active !== false,
     sortOrder: Number(row.sort_order ?? 0),
   }));
@@ -1561,6 +1564,7 @@ export async function upsertAdminJournalPost(post: AdminJournalPost) {
       tag: post.tag,
       title: post.title,
       text: post.text,
+      body: post.body,
       active: post.active !== false,
       sort_order: Math.max(0, Math.round(Number(post.sortOrder) || 0)),
       updated_at: new Date().toISOString(),
