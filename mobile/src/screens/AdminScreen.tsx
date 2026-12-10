@@ -2241,18 +2241,17 @@ function OrdersTab({
             <Text className="text-xs font-black text-white">Apply</Text>
           </Pressable>
         </View>
+        {/* Status is a filter, not a section: a status sub-tab strip here made
+            the Orders tab show two tab rows at once. */}
         <View className="mt-2">
-          <AdminSubTabs
-            items={["All", "Pending", "Paid", "Fulfilled", "Cancelled"] as const}
-            value={
-              (status
-                ? status.charAt(0).toUpperCase() + status.slice(1)
-                : "All") as "All" | "Pending" | "Paid" | "Fulfilled" | "Cancelled"
-            }
+          <CategoryDropdown
+            value={status ? status.charAt(0).toUpperCase() + status.slice(1) : ""}
+            options={["All", "Pending", "Paid", "Fulfilled", "Cancelled"]}
             onChange={(next) =>
               onStatusFilter(next === "All" ? "" : next.toLowerCase())
             }
-            label="Order status"
+            placeholder="All statuses"
+            title="Filter by status"
           />
         </View>
       </View>
@@ -5538,9 +5537,6 @@ function FinanceTab({
   orders: AdminOrder[];
 }) {
   const accent = useAccentColor();
-  const [section, setSection] = useState<
-    "Overview" | "Transactions" | "Payments"
-  >("Overview");
   if (!stats) {
     return (
       <View className="flex-1 items-center justify-center p-6">
@@ -5562,17 +5558,13 @@ function FinanceTab({
 
   return (
     <View className="flex-1">
-      <AdminSubTabs
-        items={["Overview", "Transactions", "Payments"] as const}
-        value={section}
-        onChange={setSection}
-        label="Finance sections"
-      />
+      {/* One strip lives on the Orders tab (Orders · Finance); the money views
+          are stacked here instead of adding a second tab row. */}
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
       >
-      {section === "Overview" ? (
+      {(
       <>
       {/* Revenue cards */}
       <View className="mb-4 flex-row flex-wrap gap-3">
@@ -5644,9 +5636,9 @@ function FinanceTab({
         </View>
       )}
       </>
-      ) : null}
+      )}
 
-      {section === "Transactions" ? (
+      {(
         <>
           <Text className="font-display text-xl font-bold text-ink">
             Transactions
@@ -5683,9 +5675,9 @@ function FinanceTab({
             ))
           )}
         </>
-      ) : null}
+      )}
 
-      {section === "Payments" ? (
+      {(
         <>
           <Text className="font-display text-xl font-bold text-ink">
             Payments
@@ -5725,7 +5717,7 @@ function FinanceTab({
             ))
           )}
         </>
-      ) : null}
+      )}
       </ScrollView>
     </View>
   );
