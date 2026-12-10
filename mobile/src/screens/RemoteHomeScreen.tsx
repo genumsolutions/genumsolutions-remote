@@ -241,7 +241,7 @@ function HeroPill({
 }) {
   const toneClass =
     tone === "cyan"
-      ? "bg-cyan-400/20 text-cyan-100"
+      ? "bg-blue-400/20 text-blue-100"
       : tone === "gold"
         ? "bg-gold/25 text-amber-100"
         : "bg-white/15 text-white";
