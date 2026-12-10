@@ -32,10 +32,11 @@ function readJSON(path) {
 }
 
 function readSiteVersion() {
-  const src = readFileSync(SITE_TS_PATH, "utf8");
-  const m = src.match(/export\s+const\s+APP_VERSION\s*=\s*["']([^"']+)["']/);
-  if (!m) throw new Error(`Could not read APP_VERSION from ${SITE_TS_PATH}`);
-  return m[1];
+  // APP_VERSION is derived from app.json's expo.version (src/config/site.ts).
+  const appJson = readJSON(resolve(ROOT, "app.json"));
+  const version = appJson?.expo?.version?.trim();
+  if (!version) throw new Error(`Could not read APP_VERSION from app.json`);
+  return version;
 }
 
 async function fetchManifest() {
