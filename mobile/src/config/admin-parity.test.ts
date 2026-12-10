@@ -83,16 +83,15 @@ describe("admin tab inventory (website <-> app mirror, B-6)", () => {
       expect(ADMIN_TABS as readonly string[]).toContain(tab);
     }
     // The remote console owns the fleet/control side plus the shared
-    // 3D Products / Content / Learning surfaces it now manages (the
-    // "Learning tab" work moved training/pilot/curriculum out of Content).
-    // Storefront-only tabs (Orders, Electronic Products, Settings) still
-    // belong to genumsolutions-shop.
+    // 3D Products and Learning surfaces it now manages (Content — site
+    // services, journal, home copy — belongs to genumsolutions-shop).
+    // Storefront-only tabs (Orders, Electronic Products, Settings, Content)
+    // still belong to genumsolutions-shop.
     expect([...ADMIN_SCOPE_TABS]).toEqual([
       "Dashboard",
       "Users",
       "Projects",
       "3D Products",
-      "Content",
       "Learning",
     ]);
   });

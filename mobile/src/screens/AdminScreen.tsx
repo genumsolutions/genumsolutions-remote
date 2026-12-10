@@ -1392,12 +1392,18 @@ function AdminConsole() {
                 value={printSection}
                 onChange={setPrintSection}
               />
-              <PrintAdminPanel
-                section={printSection}
-                canApprove={isAdmin}
-                canDelete={canDelete}
-                approverEmail={currentUser?.email ?? ""}
-              />
+              <ScrollView
+                className="flex-1"
+                contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+                showsVerticalScrollIndicator
+              >
+                <PrintAdminPanel
+                  section={printSection}
+                  canApprove={isAdmin}
+                  canDelete={canDelete}
+                  approverEmail={currentUser?.email ?? ""}
+                />
+              </ScrollView>
             </Sub>
           );
         }
@@ -3035,7 +3041,7 @@ function ComponentLinkerCard({
   onLinksChange: (next: ProjectComponentLink[]) => void;
   onSave: () => void;
 }) {
-  const [expanded, setExpanded] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(true);
   return (
     <View className="mx-4 mb-6 mt-3 rounded-xl border border-line bg-card p-4">
       <Pressable
@@ -4851,7 +4857,6 @@ function UsersSection({
   currentUserId: string;
 }) {
   // Section state
-  const [showUserDir, setShowUserDir] = useState(true);
   const [expandedUsers, setExpandedUsers] = useState<Record<string, boolean>>(
     {},
   );
@@ -4894,6 +4899,7 @@ function UsersSection({
         data={filteredUsers}
         keyExtractor={(u) => u.id}
         className="flex-1"
+        style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         ListHeaderComponent={
           <View className="mb-3">
@@ -5030,7 +5036,6 @@ function UsersSection({
           </View>
         )}
       />
-      {showUserDir && <View className="mt-3">{renderUserDirHeader()}</View>}
     </View>
   );
 }
