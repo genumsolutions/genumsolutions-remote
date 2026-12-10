@@ -33,6 +33,7 @@ export type RootStackParamList = {
   /** R4-7: the user hub — devices ever connected + per-robot profiles. */
   UserPreferences: undefined;
   Journal: undefined;
+  About: undefined;
   /** Project package page — the same product-style detail the Shop and Pro
    *  apps open, reached from the Projects grid. */
   ProjectDetail: { id: string };

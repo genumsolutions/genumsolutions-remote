@@ -222,6 +222,7 @@ export function MenuScreen() {
           icon="info"
           label="About GENUM Remote"
           hint={`Version ${installedAppVersion()} · ${company.shortName}`}
+          onPress={() => navigation.push("About")}
         />
       </MenuGroup>
 

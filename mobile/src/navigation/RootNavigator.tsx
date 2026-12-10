@@ -26,6 +26,7 @@ import { UserPreferencesScreen } from "../screens/UserPreferencesScreen";
 import { UpdateScreen } from "../screens/UpdateScreen";
 import { LegalScreen } from "../screens/LegalScreen";
 import { JournalScreen } from "../screens/JournalScreen";
+import { AboutScreen } from "../screens/AboutScreen";
 import { ProjectDetailScreen } from "../screens/ProjectDetailScreen";
 import { FloatingRemoteButton } from "../components/FloatingRemoteButton";
 import { withErrorBoundary } from "../components/withErrorBoundary";
@@ -50,6 +51,7 @@ const RemoteProjectsScreenSafe = withErrorBoundary(
   "Projects",
 );
 const LearningScreenSafe = withErrorBoundary(LearningScreen, "Learning");
+const AboutScreenSafe = withErrorBoundary(AboutScreen, "About");
 const ProjectDetailScreenSafe = withErrorBoundary(
   ProjectDetailScreen,
   "ProjectDetail",
@@ -208,6 +210,11 @@ export function RootNavigator() {
             headerTintColor: accent,
             headerBackTitle: "Projects",
           }}
+        />
+        <Stack.Screen
+          name="About"
+          component={AboutScreenSafe}
+          options={{ headerShown: true, title: "About", headerTintColor: accent, headerBackTitle: "Back" }}
         />
         <Stack.Screen
           name="Journal"
