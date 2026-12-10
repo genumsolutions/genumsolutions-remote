@@ -475,7 +475,7 @@ export function DeviceConnectionScreen({}: Props) {
 
   return (
     <ScrollView
-      className="flex-1 bg-mist"
+      className="flex-1 bg-surface"
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
       {/* Header */}
