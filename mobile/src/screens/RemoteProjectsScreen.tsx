@@ -28,7 +28,8 @@ import { getProducts } from "../services/productService";
 import { getProjectCategories } from "../services/projectCategoryService";
 import { CategoryDropdown } from "../components/CategoryDropdown";
 import { PagePager } from "../components/PagePager";
-import { type Product } from "../types";
+import { galleryImages, type Product } from "../types";
+import { getProductMedia } from "../lib/productMedia";
 
 import { useAccentColor } from "../theme/accent";
 
@@ -214,15 +215,15 @@ export function RemoteProjectsScreen() {
                 className="overflow-hidden rounded-2xl border border-line bg-card active:opacity-70"
               >
                 <View className="aspect-square w-full items-center justify-center bg-mist">
-                  {item.image ? (
-                    <Image
-                      source={{ uri: item.image }}
-                      className="h-full w-full"
-                      resizeMode="contain"
-                    />
-                  ) : (
-                    <Feather name="layers" size={28} color="#94a3b8" />
-                  )}
+                  <Image
+                    source={{
+                      uri:
+                        galleryImages(item)[0] ??
+                        getProductMedia(item.category).src,
+                    }}
+                    className="h-full w-full"
+                    resizeMode="contain"
+                  />
                 </View>
                 <View className="p-3">
                   <Text numberOfLines={2} className="font-bold text-ink">
@@ -260,13 +261,15 @@ export function RemoteProjectsScreen() {
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={{ padding: 16 }}>
-              {selected.image ? (
-                <Image
-                  source={{ uri: selected.image }}
-                  className="mb-4 h-56 w-full rounded-2xl bg-mist"
-                  resizeMode="cover"
-                />
-              ) : null}
+              <Image
+                source={{
+                  uri:
+                    galleryImages(selected)[0] ??
+                    getProductMedia(selected.category).src,
+                }}
+                className="mb-4 h-56 w-full rounded-2xl bg-mist"
+                resizeMode="cover"
+              />
               {selected.projectCategory ? (
                 <Text className="mb-2 text-xs font-black uppercase tracking-widest text-navy">
                   {selected.projectCategory}
