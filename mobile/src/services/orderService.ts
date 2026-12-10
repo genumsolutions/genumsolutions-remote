@@ -164,11 +164,26 @@ export async function sendContactInquiry(
   return res.json();
 }
 
-/** Fetch current site content (home hero title/body) from Supabase via Edge Function. */
+/** Fetch current site content (home hero title/body) from Supabase via Edge Function.
+ *
+ * The function is caller-gated, so a raw fetch (no Authorization header) was
+ * answered with 401 UNAUTHORIZED_NO_AUTH_HEADER and the Content tab only ever
+ * showed "Content not loaded". Calling it through the Supabase client attaches
+ * the signed-in admin's JWT - the same fix upsertSiteContent already had.
+ */
 export async function fetchSiteContent() {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) {
+    throw new Error("Your session expired - sign in again, then retry.");
+  }
   const res = await fetch(edgeUrls.siteContent, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify({ action: "get" }),
   });
 

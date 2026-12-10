@@ -4928,10 +4928,14 @@ function UsersSection({
               {item.name || "—"}
             </Text>
             {/* 2026-11-14: emails have no spaces to wrap at, so a long address
-                used to run out past the card edge instead of truncating. */}
-            <Text numberOfLines={1} className="font-normal text-muted">
-              · {item.email}
-            </Text>
+                used to run out past the card edge instead of truncating.
+                2026-12-10: the row is now conditional - accounts without an
+                email rendered a lone "·" under every name. */}
+            {item.email ? (
+              <Text numberOfLines={1} className="font-normal text-muted">
+                · {item.email}
+              </Text>
+            ) : null}
             {item.phone ? (
               <Text className="mt-0.5 text-xs text-muted">{item.phone}</Text>
             ) : null}
