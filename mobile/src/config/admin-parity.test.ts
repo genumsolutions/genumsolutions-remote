@@ -50,6 +50,7 @@ describe("admin tab inventory (website <-> app mirror, B-6)", () => {
       "3D Products",
       "Projects",
       "Content",
+      "Learning",
       "Users",
       "Settings",
     ]);
