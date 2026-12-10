@@ -1598,6 +1598,29 @@ export type AdminCompanyInfo = {
   youtubeUrl: string;
 };
 
+/** Blank record used when the company_info row is missing, so the Settings
+ *  tab shows an editable empty form instead of "Loading company info…" forever
+ *  (the row can legitimately be absent on a fresh database). */
+export const EMPTY_COMPANY_INFO: AdminCompanyInfo = {
+  name: "",
+  shortName: "",
+  address: "",
+  city: "",
+  country: "",
+  email: "",
+  phone: "",
+  pan: "",
+  vatLabel: "",
+  description: "",
+  url: "",
+  whatsappNumber: "",
+  facebookUrl: "",
+  instagramUrl: "",
+  tiktokUrl: "",
+  linkedinUrl: "",
+  youtubeUrl: "",
+};
+
 export async function getCompanyInfo(): Promise<AdminCompanyInfo | null> {
   const { data, error } = await supabase
     .from("company_info")

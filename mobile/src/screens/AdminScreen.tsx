@@ -108,6 +108,7 @@ import {
   listAdminJournalPosts,
   upsertAdminJournalPost,
   deleteAdminJournalPost,
+  EMPTY_COMPANY_INFO,
   getCompanyInfo,
   saveCompanyInfo,
   listAdminTrainingPrograms,
@@ -582,6 +583,13 @@ function AdminConsole() {
           setContentTitle(content.home_title || "");
           setContentBody(content.home_body || "");
         }
+      } else if (tab === "Learning") {
+        // The Learning tab owns its own data. It used to read the programs state
+        // that only the Settings branch filled, so a first visit showed 0 of
+        // everything until Settings had been opened.
+        setTrainingPrograms(await listAdminTrainingPrograms());
+        setPilotCostLines(await listAdminPilotCostLines());
+        setCurriculumHighlights(await listAdminCurriculumHighlights());
       } else if (tab === "Users") {
         void loadUsers(1);
         // Merged Users tab: also load activity, profiles and diagnostics.
@@ -591,7 +599,7 @@ function AdminConsole() {
         void loadProfileEntries(1);
         setProfileEntryTypes(await listProfileEntryTypes());
       } else if (tab === "Settings") {
-        setCompanyInfo(await getCompanyInfo());
+        setCompanyInfo((await getCompanyInfo()) ?? EMPTY_COMPANY_INFO);
         setTrainingPrograms(await listAdminTrainingPrograms());
         setPilotCostLines(await listAdminPilotCostLines());
         setCurriculumHighlights(await listAdminCurriculumHighlights());
@@ -4957,7 +4965,7 @@ function UsersSection({
               <Text
                 className={`rounded px-2 py-0.5 text-[10px] font-black uppercase ${
                   item.role === "owner"
-                    ? "bg-ink text-white"
+                    ? "bg-navy-dark text-white"
                     : item.role === "admin"
                       ? "bg-amber-100 text-amber-700"
                       : item.role === "staff"
@@ -7041,9 +7049,9 @@ function TrainingProgramsManager({
         programs.map((program) => (
           <View
             key={program.id}
-            className="mb-2 flex-row items-center justify-between gap-2 rounded-lg border border-line p-3"
+            className="mb-2 rounded-lg border border-line p-3"
           >
-            <View className="min-w-0 flex-1">
+            <View className="min-w-0">
               <Text className="text-sm font-bold text-ink" numberOfLines={1}>
                 {program.title}
               </Text>
@@ -7057,7 +7065,7 @@ function TrainingProgramsManager({
                 </Text>
               )}
             </View>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="mt-2 flex-row flex-wrap gap-2">
               <AdminAction
                 onPress={() => setEditing({ ...program })}
                 label="Edit"
@@ -7262,9 +7270,9 @@ function PilotCostManager({
         lines.map((line) => (
           <View
             key={line.id}
-            className="mb-2 flex-row items-center justify-between gap-2 rounded-lg border border-line p-3"
+            className="mb-2 rounded-lg border border-line p-3"
           >
-            <View className="min-w-0 flex-1">
+            <View className="min-w-0">
               <Text className="text-sm font-bold text-ink" numberOfLines={1}>
                 {line.item}
               </Text>
@@ -7278,7 +7286,7 @@ function PilotCostManager({
                 </Text>
               )}
             </View>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="mt-2 flex-row flex-wrap gap-2">
               <AdminAction
                 onPress={() => setEditing({ ...line })}
                 label="Edit"
@@ -7477,9 +7485,9 @@ function CurriculumManager({
         highlights.map((highlight) => (
           <View
             key={highlight.id}
-            className="mb-2 flex-row items-center justify-between gap-2 rounded-lg border border-line p-3"
+            className="mb-2 rounded-lg border border-line p-3"
           >
-            <View className="min-w-0 flex-1">
+            <View className="min-w-0">
               <Text className="text-sm font-bold text-ink" numberOfLines={1}>
                 {highlight.ageBand}
               </Text>
@@ -7493,7 +7501,7 @@ function CurriculumManager({
                 </Text>
               )}
             </View>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="mt-2 flex-row flex-wrap gap-2">
               <AdminAction
                 onPress={() => setEditing({ ...highlight })}
                 label="Edit"
