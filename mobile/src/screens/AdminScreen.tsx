@@ -2988,25 +2988,38 @@ function ComponentLinkerCard({
   onLinksChange: (next: ProjectComponentLink[]) => void;
   onSave: () => void;
 }) {
+  const [expanded, setExpanded] = React.useState(false);
   return (
     <View className="mx-4 mb-6 mt-3 rounded-xl border border-line bg-card p-4">
-      <View className="flex-row items-center justify-between gap-2">
+      <Pressable
+        onPress={() => setExpanded((v) => !v)}
+        className="flex-row items-center justify-between gap-2"
+        accessibilityRole="button"
+        accessibilityLabel="Toggle components used in this project"
+      >
         <Text className="flex-1 font-display text-base font-bold text-ink">
-          Components used in this project
+          Components used in this project ({links.length})
         </Text>
-        <Pressable
-          onPress={onSave}
-          disabled={busy}
-          className="rounded-full bg-navy px-4 py-2 disabled:opacity-60"
-          accessibilityRole="button"
-          accessibilityLabel="Save component links"
-        >
-          <Text className="text-xs font-black text-white">
-            {busy ? "Saving…" : "Save links"}
-          </Text>
-        </Pressable>
-      </View>
-      <Text className="mt-1 text-xs leading-5 text-muted">
+        <Text className="text-xs font-bold text-muted">
+          {expanded ? "Hide" : "Show"}
+        </Text>
+      </Pressable>
+      {expanded && (
+        <View className="mt-3">
+          <View className="flex-row items-center justify-end gap-2">
+            <Pressable
+              onPress={onSave}
+              disabled={busy}
+              className="rounded-full bg-navy px-4 py-2 disabled:opacity-60"
+              accessibilityRole="button"
+              accessibilityLabel="Save component links"
+            >
+              <Text className="text-xs font-black text-white">
+                {busy ? "Saving…" : "Save links"}
+              </Text>
+            </Pressable>
+          </View>
+          <Text className="mt-1 text-xs leading-5 text-muted">
         Pre-filled from the project's materials list where the catalog matched.
         Link the exact Electronic Products a builder needs — they appear (with
         quantities) on the project's page.
@@ -3119,6 +3132,8 @@ function ComponentLinkerCard({
               );
             })}
           </View>
+        </View>
+      )}
         </View>
       )}
     </View>

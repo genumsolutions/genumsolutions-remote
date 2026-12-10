@@ -11,43 +11,34 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  Modal,
   Pressable,
   RefreshControl,
+  ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+
 import { Feather } from "@expo/vector-icons";
 import { getProducts } from "../services/productService";
-import { getProjectCategories } from "../services/projectCategoryService";
 import { type Product } from "../types";
-import type { RootStackParamList } from "../navigation/types";
-import { useAccentColor } from "../theme/accent";
 
-type Nav = NativeStackNavigationProp<RootStackParamList>;
+import { useAccentColor } from "../theme/accent";
 
 export function RemoteProjectsScreen() {
   const accent = useAccentColor();
-  const navigation = useNavigation<Nav>();
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<{ slug: string; name: string }[]>(
-    [],
-  );
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Product | null>(null);
 
   const load = useCallback(async (asRefresh = false) => {
     if (asRefresh) setRefreshing(true);
     try {
-      const [prods, cats] = await Promise.all([
-        getProducts(),
-        getProjectCategories(),
-      ]);
+      const prods = await getProducts();
       setProducts(prods);
-      setCategories(cats.map((c) => ({ slug: c.slug, name: c.name })));
     } catch {
       // keep previous data
     } finally {
@@ -85,29 +76,9 @@ export function RemoteProjectsScreen() {
     );
   }, [allProjects, query]);
 
-  const slugFor = useCallback(
-    (projectCategory?: string) => {
-      if (!projectCategory) return undefined;
-      const needle = projectCategory.trim().toLowerCase();
-      const found = categories.find(
-        (c) => c.name.trim().toLowerCase() === needle,
-      );
-      return found?.slug;
-    },
-    [categories],
-  );
-
-  const openProject = useCallback(
-    (p: Product) => {
-      const slug = slugFor(p.projectCategory);
-      if (slug) {
-        navigation.navigate("Tools", { category: slug });
-      } else {
-        navigation.navigate("Tools");
-      }
-    },
-    [navigation, slugFor],
-  );
+  const openProject = useCallback((p: Product) => {
+    setSelected(p);
+  }, []);
 
   if (loading) {
     return (
@@ -118,6 +89,7 @@ export function RemoteProjectsScreen() {
   }
 
   return (
+    <>
     <View className="flex-1 bg-surface">
       <View className="px-4 pt-4">
         <View className="flex-row items-center rounded-xl border border-line bg-card px-3">
@@ -155,7 +127,7 @@ export function RemoteProjectsScreen() {
               Projects GENUM has built
             </Text>
             <Text className="mt-1 text-xs text-muted">
-              Tap a project to open its control deck.
+              Tap a project to view its details.
             </Text>
           </View>
         }
@@ -207,5 +179,69 @@ export function RemoteProjectsScreen() {
         )}
       />
     </View>
+    <Modal
+      visible={selected !== null}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={() => setSelected(null)}
+    >
+      {selected ? (
+        <View className="flex-1 bg-surface">
+          <View className="flex-row items-center justify-between border-b border-line bg-card px-4 py-3">
+            <Text className="text-base font-bold text-ink" numberOfLines={1}>
+              {selected.name}
+            </Text>
+            <Pressable
+              onPress={() => setSelected(null)}
+              accessibilityLabel="Close"
+              className="h-9 w-9 items-center justify-center rounded-full bg-mist active:opacity-60"
+            >
+              <Feather name="x" size={18} color="#0f172a" />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 16 }}>
+            {selected.image ? (
+              <Image
+                source={{ uri: selected.image }}
+                className="mb-4 h-56 w-full rounded-2xl bg-mist"
+                resizeMode="cover"
+              />
+            ) : null}
+            {selected.projectCategory ? (
+              <Text className="mb-2 text-xs font-black uppercase tracking-widest text-navy">
+                {selected.projectCategory}
+              </Text>
+            ) : null}
+            <Text className="text-sm leading-6 text-ink">
+              {selected.description || selected.note || "No description available."}
+            </Text>
+            {selected.materialsRequired && selected.materialsRequired.length ? (
+              <View className="mt-4 rounded-2xl border border-line bg-card p-4">
+                <Text className="text-xs font-black uppercase tracking-widest text-muted">
+                  Materials
+                </Text>
+                <Text className="mt-2 text-sm leading-6 text-ink">
+                  {selected.materialsRequired.join(", ")}
+                </Text>
+              </View>
+            ) : null}
+            {selected.projectOverview ? (
+              <View className="mt-4 rounded-2xl border border-line bg-card p-4">
+                <Text className="text-xs font-black uppercase tracking-widest text-muted">
+                  Overview
+                </Text>
+                <Text className="mt-2 text-sm leading-6 text-ink">
+                  {selected.projectOverview}
+                </Text>
+              </View>
+            ) : null}
+            <Text className="mt-4 text-lg font-black text-navy">
+              {selected.priceLabel || "Request quote"}
+            </Text>
+          </ScrollView>
+        </View>
+      ) : null}
+    </Modal>
+    </>
   );
 }
