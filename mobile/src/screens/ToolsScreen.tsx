@@ -444,7 +444,7 @@ export function ToolsScreen() {
               <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1.5">
                 {category.capabilities.map((cap) => (
                   <View key={cap} className="flex-row items-center gap-1.5">
-                    <Feather name="check-circle" size={12} color="#059669" />
+                    <Feather name="check-circle" size={12} color={accent} />
                     <Text className="text-xs font-semibold text-ink">
                       {capabilityLabel(cap)}
                     </Text>

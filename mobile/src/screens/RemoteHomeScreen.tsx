@@ -102,11 +102,11 @@ export function RemoteHomeScreen() {
             pointerEvents="none"
             className="absolute right-4 top-4 h-14 w-14 items-center justify-center rounded-2xl bg-white/10"
           >
-            <Feather name="radio" size={24} color="#a5f3fc" />
+            <Feather name="radio" size={24} color="#93c5fd" />
           </View>
 
           <View className="flex-row items-center gap-2">
-            <View className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+            <View className="h-1.5 w-1.5 rounded-full bg-blue-300" />
             <Text className="text-[10px] font-black uppercase tracking-[.22em] text-white/70">
               {company.shortName} Remote
             </Text>
@@ -139,9 +139,9 @@ export function RemoteHomeScreen() {
             accessibilityLabel="Open the control panel"
             className="mt-5 flex-row items-center justify-center gap-2 rounded-full bg-white py-3.5"
           >
-            <Feather name="target" size={16} color="#0e7490" />
+            <Feather name="target" size={16} color="#1e3a8a" />
             <Text className="text-sm font-black text-navy">Open control panel</Text>
-            <Feather name="arrow-right" size={16} color="#0e7490" />
+            <Feather name="arrow-right" size={16} color="#1e3a8a" />
           </Pressable>
           <Pressable
             onPress={() => navigation.navigate("DeviceSetup")}
