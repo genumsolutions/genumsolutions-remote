@@ -23,29 +23,6 @@ import type { RootStackParamList } from "../navigation/types";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IconName = ComponentProps<typeof Feather>["name"];
 
-// The real control categories (same slugs the Control Panel / project catalog
-// uses). Home is a launcher only; the full deck lives in the Projects tab.
-const PROJECTS: { slug: string; name: string; body: string; icon: IconName }[] = [
-  {
-    slug: "robocar",
-    name: "Robo Car",
-    body: "Drive decks, steering trim and live telemetry.",
-    icon: "cpu",
-  },
-  {
-    slug: "home-automation",
-    name: "Smart Home",
-    body: "Relays, sensors and room scenes.",
-    icon: "home",
-  },
-  {
-    slug: "drones",
-    name: "Drones",
-    body: "Flight deck, gimbal and altitude.",
-    icon: "send",
-  },
-];
-
 // AUDIT-2026-12-09 (R-12): the "Built for the bench" link-guarantee grid and
 // the footer note were a second, static explanation of connection behaviour
 // that the Control panel / Remote deck already owns live. Removed from Home:
@@ -60,6 +37,9 @@ export function RemoteHomeScreen() {
   // hero's "Open control panel" button and the Projects tab — three entries to
   // the same deck. The hero owns that action; Start here keeps the two routes
   // that exist nowhere else on Home.
+  // AUDIT: home is a launcher — keep only actions that exist nowhere else
+  // on Home. "Connect a device" lives in the hero; "Command decks" live in
+  // the Projects/Tools tab. Avoid duplicating those sections here.
   const quickActions: {
     icon: IconName;
     title: string;
@@ -67,17 +47,17 @@ export function RemoteHomeScreen() {
     onPress: () => void;
   }[] = [
     {
-      icon: "link",
-      title: "Connect a device",
-      body: "Bluetooth, Wi-Fi or the car hotspot.",
-      onPress: () => navigation.navigate("DeviceSetup"),
-    },
-    {
       icon: "sliders",
       title: "Robot profiles",
       body: "Names, codes and saved preferences.",
       onPress: () =>
         navigation.navigate("UserPreferences"),
+    },
+    {
+      icon: "book-open",
+      title: "Learning",
+      body: "Training programs and curriculum.",
+      onPress: () => navigation.navigate("Main", { screen: "Learning" } as never),
     },
   ];
 
@@ -178,42 +158,6 @@ export function RemoteHomeScreen() {
               </Text>
             </View>
             <Feather name="chevron-right" size={18} color="#94a3b8" />
-          </Pressable>
-        ))}
-      </View>
-
-      {/* ---- Command decks ---- */}
-      <View className="mb-2 mt-6 flex-row items-end justify-between px-5">
-        <Text className="text-[11px] font-black uppercase tracking-[.18em] text-muted">
-          Command decks
-        </Text>
-        <Text className="text-[10px] font-bold text-muted">Tap to open</Text>
-      </View>
-      {/* AUDIT-2026-12-09 (R-14): this was a horizontal carousel whose third
-          card (Drones) was clipped by the screen edge — text cut mid-word.
-          Full-width rows show every deck completely and match the Start-here
-          cards directly above. */}
-      <View className="px-4">
-        {PROJECTS.map((deck) => (
-          <Pressable
-            key={deck.slug}
-            onPress={() => navigation.navigate("Tools", { category: deck.slug })}
-            accessibilityRole="button"
-            accessibilityLabel={`Open the ${deck.name} deck`}
-            className="mb-2 flex-row items-center gap-3 rounded-2xl border border-line bg-card p-4 active:bg-mist"
-          >
-            <View className="h-11 w-11 items-center justify-center rounded-xl bg-mist">
-              <Feather name={deck.icon} size={18} color={accent} />
-            </View>
-            <View className="min-w-0 flex-1">
-              <Text className="font-display text-base font-bold text-ink">
-                {deck.name}
-              </Text>
-              <Text className="mt-0.5 text-[11px] leading-4 text-muted">
-                {deck.body}
-              </Text>
-            </View>
-            <Feather name="arrow-right" size={16} color={accent} />
           </Pressable>
         ))}
       </View>
