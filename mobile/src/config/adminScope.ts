@@ -18,17 +18,17 @@ import type { AdminTab } from "./adminTabs";
  * Tabs this app's admin console renders, in canonical order.
  * The remote app owns the fleet/control console: accounts and the control
  * surfaces (robot profiles, app/system logs, activity) under Users, plus the
- * dashboard. It exposes the shared 3D Products and Learning surfaces so remote
+ * dashboard. It exposes the shared Electronic Products and Learning surfaces so remote
  * staff can manage those (the Learning tab moved training, pilot and curriculum
  * out of Content). Content (site services, journal, home copy) belongs to
- * genumsolutions-shop (storefront). Catalogue, orders, electronic products
+ * genumsolutions-shop (storefront). Catalogue, orders, 3D products
  * and storefront settings also belong to genumsolutions-shop.
  */
 export const ADMIN_SCOPE_TABS = [
   "Dashboard",
   "Users",
   "Projects",
-  "3D Products",
+  "Electronic Products",
   "Learning",
 ] as const satisfies readonly AdminTab[];
 
