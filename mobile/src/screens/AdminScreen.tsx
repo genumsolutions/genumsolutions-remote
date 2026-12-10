@@ -2223,7 +2223,7 @@ function OrdersTab({
     >
       {/* Heading + filters */}
       <View className="mb-3">
-        <Text className="font-display text-xl font-bold text-ink">
+        <Text className="font-display text-2xl font-bold tracking-tight text-ink">
           Customer orders ({total})
         </Text>
         <View className="mt-3 flex-row gap-2">
@@ -4163,7 +4163,7 @@ function ServicesTab({
         ListHeaderComponent={
           <View className="mb-3">
             <View className="flex-row items-center justify-between">
-              <Text className="font-display text-xl font-bold text-ink">
+              <Text className="font-display text-2xl font-bold tracking-tight text-ink">
                 Services ({services.length})
               </Text>
               <Pressable
@@ -4915,7 +4915,7 @@ function UsersSection({
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         ListHeaderComponent={
           <View className="mb-3">
-            <Text className="font-display text-xl font-bold text-ink">
+            <Text className="font-display text-2xl font-bold tracking-tight text-ink">
               Users ({total})
             </Text>
             <View className="mb-3 flex-row gap-2">{renderUserDirHeader()}</View>
@@ -5074,7 +5074,7 @@ function UserProfilesSection({
       className="flex-1"
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
-      <Text className="font-display text-xl font-bold text-ink">
+      <Text className="font-display text-2xl font-bold tracking-tight text-ink">
         {projects ? "Project profiles" : "Robot profiles"}
       </Text>
       <Text className="mt-1 text-xs leading-5 text-muted">
@@ -5148,7 +5148,7 @@ function ContentTab({
       className="flex-1"
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
-      <Text className="text-base font-bold text-ink">Home page content</Text>
+      <Text className="font-display text-2xl font-bold tracking-tight text-ink">Home page content</Text>
       <Text className="mt-1 text-xs leading-5 text-muted">
         Edit the hero title and body shown on the app home screen and the
         website homepage.
@@ -5238,7 +5238,7 @@ function LearningTab({
       className="flex-1"
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
-      <Text className="text-base font-bold text-ink">Learning content</Text>
+      <Text className="font-display text-2xl font-bold tracking-tight text-ink">Learning content</Text>
       <Text className="mt-1 text-xs leading-5 text-muted">
         Training programs, pilot cost lines and curriculum highlights shown on
         the Learning page and app home.
@@ -5354,8 +5354,8 @@ function JournalTab({
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
       >
         <View className="mb-4 flex-row items-center justify-between">
-          <View>
-            <Text className="text-base font-bold text-ink">
+          <View className="min-w-0 flex-1 pr-3">
+            <Text className="font-display text-2xl font-bold tracking-tight text-ink">
               Journal posts ({journals.length})
             </Text>
             <Text className="mt-0.5 text-xs text-muted">
@@ -5365,7 +5365,7 @@ function JournalTab({
           {!editorOpen && (
             <Pressable
               onPress={onNew}
-              className="rounded-full bg-navy px-4 py-2"
+              className="shrink-0 rounded-full bg-navy px-4 py-2"
             >
               <Text className="text-xs font-black text-white">+ New post</Text>
             </Pressable>
@@ -5638,9 +5638,8 @@ function FinanceTab({
       </>
       )}
 
-      {(
-        <>
-          <Text className="font-display text-xl font-bold text-ink">
+      <>
+        <Text className="font-display text-2xl font-bold tracking-tight text-ink">
             Transactions
           </Text>
           <Text className="mt-1 text-xs leading-5 text-muted">
@@ -5674,12 +5673,10 @@ function FinanceTab({
               </View>
             ))
           )}
-        </>
-      )}
+      </>
 
-      {(
-        <>
-          <Text className="font-display text-xl font-bold text-ink">
+      <>
+        <Text className="font-display text-2xl font-bold tracking-tight text-ink">
             Payments
           </Text>
           <Text className="mt-1 text-xs leading-5 text-muted">
@@ -5716,8 +5713,7 @@ function FinanceTab({
               </View>
             ))
           )}
-        </>
-      )}
+      </>
       </ScrollView>
     </View>
   );
@@ -5969,7 +5965,7 @@ function UserActivityLogsTab({
       className="flex-1"
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
-      <Text className="font-display text-xl font-bold text-ink">
+      <Text className="font-display text-2xl font-bold tracking-tight text-ink">
         User activity ({total})
       </Text>
       <Text className="mt-1 text-xs leading-5 text-muted">
@@ -6439,7 +6435,7 @@ function MessagesTab({
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
       <View className="mb-3">
-        <Text className="font-display text-xl font-bold text-ink">
+        <Text className="font-display text-2xl font-bold tracking-tight text-ink">
           Messages ({total})
         </Text>
         <View className="mt-2 flex-row flex-wrap gap-2">

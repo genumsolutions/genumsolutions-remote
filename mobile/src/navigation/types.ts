@@ -33,6 +33,9 @@ export type RootStackParamList = {
   /** R4-7: the user hub — devices ever connected + per-robot profiles. */
   UserPreferences: undefined;
   Journal: undefined;
+  /** Project package page — the same product-style detail the Shop and Pro
+   *  apps open, reached from the Projects grid. */
+  ProjectDetail: { id: string };
   /** U-49 (2026-09-28): the connection wizard — every link method gets a row
    *  here (BT SPP, own-AP and STA are built; BLE / ESP remote are placeholders),
    *  then hands off to DeviceConnection for the chosen kind. */

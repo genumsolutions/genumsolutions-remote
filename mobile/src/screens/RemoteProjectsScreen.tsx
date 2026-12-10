@@ -6,15 +6,15 @@
 // for empty categories, search, pagination. The control deck is still reachable
 // via Home's "Open control panel" button and the stacked Tools route.
 //
-// Remote has no ProductDetail route, so tapping a card opens a detail modal
-// instead of navigating to a detail page.
+// Tapping a card opens the ProjectDetail screen — the same product-style page
+// the Shop and Pro apps show. (It used to open a bare modal, which is why a
+// project did not read like a product on Remote.)
 // =====================================================================
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -24,12 +24,15 @@ import {
 } from "react-native";
 
 import { Feather } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { getProducts } from "../services/productService";
 import { getProjectCategories } from "../services/projectCategoryService";
 import { CategoryDropdown } from "../components/CategoryDropdown";
 import { PagePager } from "../components/PagePager";
 import { galleryImages, type Product } from "../types";
 import { getProductMedia } from "../lib/productMedia";
+import type { RootStackParamList } from "../navigation/types";
 
 import { useAccentColor } from "../theme/accent";
 
@@ -37,6 +40,8 @@ type CategoryEntry = { id: string; name: string };
 
 export function RemoteProjectsScreen() {
   const accent = useAccentColor();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<CategoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +49,6 @@ export function RemoteProjectsScreen() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<Product | null>(null);
 
   const pageSize = 8;
 
@@ -209,7 +213,7 @@ export function RemoteProjectsScreen() {
           renderItem={({ item }) => (
             <View className="mb-3 flex-1">
               <Pressable
-                onPress={() => setSelected(item)}
+                onPress={() => navigation.navigate("ProjectDetail", { id: item.id })}
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${item.name}`}
                 className="overflow-hidden rounded-2xl border border-line bg-card active:opacity-70"
@@ -239,72 +243,6 @@ export function RemoteProjectsScreen() {
         />
       </View>
 
-      {/* Detail modal */}
-      <Modal
-        visible={selected !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setSelected(null)}
-      >
-        {selected ? (
-          <View className="flex-1 bg-surface">
-            <View className="flex-row items-center justify-between border-b border-line bg-card px-4 py-3">
-              <Text className="text-base font-bold text-ink" numberOfLines={1}>
-                {selected.name}
-              </Text>
-              <Pressable
-                onPress={() => setSelected(null)}
-                accessibilityLabel="Close"
-                className="h-9 w-9 items-center justify-center rounded-full bg-mist active:opacity-60"
-              >
-                <Feather name="x" size={18} color="#0f172a" />
-              </Pressable>
-            </View>
-            <ScrollView contentContainerStyle={{ padding: 16 }}>
-              <Image
-                source={{
-                  uri:
-                    galleryImages(selected)[0] ??
-                    getProductMedia(selected.category).src,
-                }}
-                className="mb-4 h-56 w-full rounded-2xl bg-mist"
-                resizeMode="cover"
-              />
-              {selected.projectCategory ? (
-                <Text className="mb-2 text-xs font-black uppercase tracking-widest text-navy">
-                  {selected.projectCategory}
-                </Text>
-              ) : null}
-              <Text className="text-sm leading-6 text-ink">
-                {selected.description || selected.note || "No description available."}
-              </Text>
-              {selected.materialsRequired && selected.materialsRequired.length ? (
-                <View className="mt-4 rounded-2xl border border-line bg-card p-4">
-                  <Text className="text-xs font-black uppercase tracking-widest text-muted">
-                    Materials
-                  </Text>
-                  <Text className="mt-2 text-sm leading-6 text-ink">
-                    {selected.materialsRequired.join(", ")}
-                  </Text>
-                </View>
-              ) : null}
-              {selected.projectOverview ? (
-                <View className="mt-4 rounded-2xl border border-line bg-card p-4">
-                  <Text className="text-xs font-black uppercase tracking-widest text-muted">
-                    Overview
-                  </Text>
-                  <Text className="mt-2 text-sm leading-6 text-ink">
-                    {selected.projectOverview}
-                  </Text>
-                </View>
-              ) : null}
-              <Text className="mt-4 text-lg font-black text-navy">
-                {selected.priceLabel || "Request quote"}
-              </Text>
-            </ScrollView>
-          </View>
-        ) : null}
-      </Modal>
     </>
   );
 }

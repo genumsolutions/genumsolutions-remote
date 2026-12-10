@@ -78,6 +78,7 @@ const linking = {
       // `CarRemote`; its only param is `category` — see RootStackParamList.
       RemoteControl: "car",
       Admin: "admin",
+      ProjectDetail: "project/:id",
       Legal: "legal/:doc",
       Update: "update",
     },
