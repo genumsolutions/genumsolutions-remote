@@ -153,7 +153,11 @@ jobs:
         if: steps.release-guard.outputs.skip != 'true' && env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
         run: |
           set +e
-          node scripts/sync-ota-manifest.mjs --message "Short update (${{ github.sha }})"
+          # Tell the download page what actually changed: the commit subject
+          # is the release note ("fix(admin): one heading scale …"), with the
+          # short hash kept for the OTA Guard's "bundle names a pushed commit"
+          # check.
+          node scripts/sync-ota-manifest.mjs --message "$(git log -1 --pretty=%s) (${{ github.sha }})"
           SYNC_EXIT=$?
           if [ $SYNC_EXIT -eq 0 ]; then
             echo "✅ OTA manifest metadata synced."
