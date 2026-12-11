@@ -706,6 +706,10 @@ export function RemoteControlScreen({ navigation }: Props) {
 
     setConnMethod,
 
+    resetCarData,
+
+    showConnectionMessage,
+
   } = hub;
 
 
@@ -3162,9 +3166,61 @@ export function RemoteControlScreen({ navigation }: Props) {
 
             </SettingsGroup>
 
-
-
-            
+            {/* Group 3 — Danger zone, always LAST. Reset is a real action:
+                it sends FACTORY;RESET, waits for FACTORY;CLEARED, wipes the
+                phone's car data, and the car restarts itself with defaults. */}
+            <SettingsGroup title="Danger zone">
+              <View className="mt-1 min-h-11 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-[10px] font-bold uppercase tracking-wide text-red-600">
+                    Reset car
+                  </Text>
+                  <Text className="mt-0.5 text-[9px] text-muted">
+                    Erases saved networks and settings, then restarts the car.
+                  </Text>
+                </View>
+                <Pressable
+                  testID="reset-car-data"
+                  disabled={!connected && !wifiConnected}
+                  onPress={() => {
+                    feedbackTap();
+                    Alert.alert(
+                      "Reset car?",
+                      "This erases saved Wi-Fi networks, the car name and all stored values, then restarts the car with factory defaults.",
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Reset car",
+                          style: "destructive",
+                          onPress: async () => {
+                            const result = await resetCarData();
+                            if (result.ok) {
+                              showConnectionMessage(
+                                "Car data reset — the car is restarting",
+                                "success",
+                              );
+                            } else {
+                              Alert.alert(
+                                "Reset not confirmed",
+                                result.error ??
+                                  "Reconnect to the car and try again.",
+                                [{ text: "OK", style: "default" }],
+                              );
+                            }
+                          },
+                        },
+                      ],
+                    );
+                  }}
+                  className="rounded-full border border-red-200 px-3 py-1.5 disabled:opacity-50"
+                  hitSlop={6}
+                >
+                  <Text className="text-xs font-bold text-red-600">
+                    Reset car
+                  </Text>
+                </Pressable>
+              </View>
+            </SettingsGroup>
 
           </ScrollView>
 
