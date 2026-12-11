@@ -77,14 +77,14 @@ import {
 import { routeCommand } from "./commandRouting";
 import { isCarSilent } from "./carSilence";
 // U-120 Phase C: the reconnect dialog names the METHOD that dropped and
-// routes its Reconnect action through it — the hub stores that method
+// routes its Reconnect action through it -- the hub stores that method
 // alongside the dialog flag.
 import type { LinkPromptMethod } from "./linkPrompt";
 
 // Imported from the PURE modules directly, not from the `./connection` barrel.
 // The barrel re-exports the UI (ConnectionSection → useControlHub, a
 // type-only back-reference), and a hook has no business pulling React
-// components into its dependency graph — nor sitting one hop from a cycle with
+// components into its dependency graph -- nor sitting one hop from a cycle with
 // the screen that renders it.
 import {
   outcomeFor,
@@ -131,7 +131,7 @@ const MODE_NAME_FOR_TOKEN: Record<string, string> = ESP_MODE_NAMES;
 // device address (a live link). Saving a small spill keyed globally here lets
 // a cold start with NO live link still show the last known saved-router names
 // in the Router panel ("options to use saved networks even after power cycle").
-// Names only — passwords never leave the car (W-14) and never touch the app.
+// Names only -- passwords never leave the car (W-14) and never touch the app.
 const LAST_DEVICE_KEY = "genum.lastDevice";
 
 /** U-80: how long the "join <ssid> on this phone" prompt stays up. */
@@ -165,7 +165,7 @@ const EVERY_LINK_COMMANDS = new Set([
   "SERVO90",
   "REQ_STATE",
   "S",
-  // A-27: router-registry commands are SYSTEM commands — they can switch the
+  // A-27: router-registry commands are SYSTEM commands -- they can switch the
   // car's network but never drive; reaching the car over WHATEVER link is
   // live (WS for wireless cars, BT for the hand-held remote path) rides the
   // car's single system-command hook (W-14/F-21).
@@ -188,18 +188,18 @@ type Route = RouteProp<RootStackParamList, "Tools">;
  *
  * `handleConnect` and `handleWifiConnect` have always stored their failure in
  * the hub's `error` state and returned NORMALLY. That was survivable only while
- * `error` had a renderer — `ConnectionBanner`. U-68 replaced the banner with the
+ * `error` had a renderer -- `ConnectionBanner`. U-68 replaced the banner with the
  * rebuilt ConnectionSection, and with no surface and no return value a FAILED
  * connect was indistinguishable from a successful one: the app announced
- * "Connected to <car>" and nothing was connected. The owner's report — *"the
+ * "Connected to <car>" and nothing was connected. The owner's report -- *"the
  * bluetooth is not build in the app and i am not able to connect the device to
- * the app"* — is exactly that bug. It was never a missing permission or a
+ * the app"* -- is exactly that bug. It was never a missing permission or a
  * missing native module.
  *
  * A fake success is worse than no success: it sends the tester hunting for a
  * link that does not exist (F-61/F-62). So a connect now reports what happened
  * and the UI is obliged to show it. Adding a return value is backwards
- * compatible — callers that ignore it are unaffected.
+ * compatible -- callers that ignore it are unaffected.
  */
 export type ConnectOutcome =
   { ok: true; message: string } | { ok: false; reason: string };
@@ -263,7 +263,7 @@ function waitForTransportHandoff(): Promise<void> {
 // automatically instead of waiting for a re-entry + a tap.
 //
 // Shared, not per-instance: the Control Panel and the Remote window each run
-// a hub, and one phone has one network — so one sweep budget keeps two open
+// a hub, and one phone has one network -- so one sweep budget keeps two open
 // Auto-reconnect on network change has been removed per U-120 Phase C.
 // The phone's network is observed for display purposes only; no automatic
 // re-connection occurs. The user must explicitly tap Connect to re-establish a link.}
@@ -320,11 +320,11 @@ export function useControlHub(routeCategory?: string) {
   const [connected, setConnected] = useState(
     sppService.isConnected || bleService.isConnected || wifiService.isConnected,
   );
-  // U-113 P2 (issue 3): `connected` is the SHARED "some link is up" flag — a
+  // U-113 P2 (issue 3): `connected` is the SHARED "some link is up" flag -- a
   // Wi-Fi connect sets it too. The Remote screen's Bluetooth chip must show
   // only while a BT transport is REALLY linked, so BT truth gets its own
   // state, written by the SPP/BLE handlers (each one consults the other BT
-  // transport before clearing — SPP dropping must not hide a live BLE link
+  // transport before clearing -- SPP dropping must not hide a live BLE link
   // and vice versa). Wi-Fi truth already has its own flag (`wifiConnected`).
   const [btLinked, setBtLinked] = useState(
     sppService.isConnected || bleService.isConnected,
@@ -352,7 +352,7 @@ export function useControlHub(routeCategory?: string) {
   const [phoneSsid, setPhoneSsid] = useState<string | null>(null);
   // U-118: the human label for the phone's OWN network (pure formatter in
   // ./connection/phoneNetwork), refreshed on every NetInfo event below and
-  // rendered by the Connectivity panel — the fact the owner asked for
+  // rendered by the Connectivity panel -- the fact the owner asked for
   // ("the app is not aware about its own connected network").
   const [phoneNetworkLabel, setPhoneNetworkLabel] = useState<string | null>(
     null,
@@ -363,28 +363,28 @@ export function useControlHub(routeCategory?: string) {
   // `botcfg/boot_autojoin`) replaced the removed parallel-links / power-save
   // pair (`WIFICFG;PARALLEL` / `WIFICFG;APSAVE` and their `ap_psave` /
   // `allow_parallel` NVS keys are GONE). `null` = not yet read from the car.
-  // Wi-Fi and Bluetooth default ON and can never both be OFF — the car clamps
+  // Wi-Fi and Bluetooth default ON and can never both be OFF -- the car clamps
   // the both-off request, and the UI disables the last available toggle. Both
   // methods are offered while idle; firmware parks the sibling during a link.
   const [wifiEnabled, setWifiEnabled] = useState<boolean | null>(null);
   // U-117 (2026-10-20): HONEST NAMING. This state used to be called `pageOff`
   // while holding the page-ON value (every writer stored `pageOn`, every reader
-  // compared it as ON) — an inverted name that invited exactly the bug class it
+  // compared it as ON) -- an inverted name that invited exactly the bug class it
   // was misnamed to prevent. It is now `pageOn` end to end: true = the car is
   // serving its page. The persisted key follows it (`pageOn` in DevicePrefs);
   // the old `pageOff` key was written but NEVER read by any restore path, so no
-  // migration is needed — a stale row is simply ignored.
+  // migration is needed -- a stale row is simply ignored.
   const [pageOn, setPageOnState] = useState<boolean | null>(null);
   const [btEnabled, setBtEnabled] = useState<boolean | null>(null);
   const [bootAutojoin, setBootAutojoin] = useState<boolean | null>(null);
   // P5 (2026-10-17, firmware 1.3.13): the car's LINK-CAPACITY verdict, as the
   // car last said it. `null` = the car has not said (pre-1.3.13 firmware).
-  // This is a LIVE fact, not a stored preference — it mirrors the car's latched
+  // This is a LIVE fact, not a stored preference -- it mirrors the car's latched
   // admission verdict (`;LINKCAP=` / `"link_cap"`), so it is adopted from the
   // telemetry stream and never persisted: the car re-broadcasts it on every
   // STATE line, and the F-88 rule lives at the point of use, not here.
   const [linkCap, setLinkCap] = useState<boolean | null>(null);
-  // v2: default to the NEW 4WD4M car's own-AP WS (192.168.245.1 — the donor
+  // v2: default to the NEW 4WD4M car's own-AP WS (192.168.245.1 -- the donor
   // owns .244 and the SDK default .4.x is forbidden fleet-wide). The field is
   // user-editable and the remembered per-device URL wins when present.
   const [wifiUrl, setWifiUrl] = useState(DEFAULT_WS_URL);
@@ -393,7 +393,7 @@ export function useControlHub(routeCategory?: string) {
   const [wifiSsid, setWifiSsid] = useState("");
   const [wifiPassword, setWifiPassword] = useState("");
   const [wifiProvisioning, setWifiProvisioning] = useState(false);
-  // A-27 (device-round-5): saved-router names mirror — from the wireless
+  // A-27 (device-round-5): saved-router names mirror -- from the wireless
   // car's `networks` JSON (every WS status broadcast), optimistic edits, and
   // the per-device savedRouters prefs (restored before the car is linked).
   // The car's NVS registry stays the source of truth; passwords never sync.
@@ -439,7 +439,7 @@ export function useControlHub(routeCategory?: string) {
   // connect to the same device re-dials over the same radio; `wirelessMethod`
   // is the stale copy the old sendCommand read and therefore the one the car
   // was left on when Bluetooth went up. Both are replaced below.
-  // U-120 Phase C (owner item 8): "reconnecting should not be automatic —
+  // U-120 Phase C (owner item 8): "reconnecting should not be automatic --
   // it should prompt the reconnect dialog box with proper method and only
   // reconnect if sayed yes." No transport reconnects on its own anymore
   // (the Wi-Fi quiet re-dial and the SPP silent backoff are both gone).
@@ -456,7 +456,7 @@ export function useControlHub(routeCategory?: string) {
   const [reconnectWindowFresh, setReconnectWindowFresh] =
     useState<boolean>(false);
   // U-121 Phase D (owner 2026-10-23): the app KNOWS when the car stops
-  // answering. A live transport says nothing about a live car — the owner's
+  // answering. A live transport says nothing about a live car -- the owner's
   // freeze report (BT on, Wi-Fi drops, heap collapses to ~15 KB, the car
   // locks up while the app still shows a link). `carSilent` is the pure
   // `isCarSilent` rule fed by two facts: the last car frame (stamped at the
@@ -487,7 +487,7 @@ export function useControlHub(routeCategory?: string) {
   const [steerLimit, setSteerLimit] = useState(90);
   const [trim, setTrim] = useState(0);
   // R-19 (FIN-45): car-truth trip mirrors (STATE TRIP=/MSTEER=; telemetry-only,
-  // never persisted — the car owns them).
+  // never persisted -- the car owns them).
   const [tripAvg, setTripAvg] = useState(0);
   const [maxSteer, setMaxSteer] = useState(0);
   // driveStatus = the remote's bottom-bar status line (ESP statusMessage):
@@ -574,7 +574,7 @@ export function useControlHub(routeCategory?: string) {
   });
 
   // ---- Control mode toggle ----
-  // P7 / issue 8: renamed from setUseJoystick — the PUBLIC setter returned
+  // P7 / issue 8: renamed from setUseJoystick -- the PUBLIC setter returned
   // below is the persisting wrapper defined next to persistPrefs.
   const [useJoystick, setUseJoystickState] = useState(false);
 
@@ -588,7 +588,7 @@ export function useControlHub(routeCategory?: string) {
   const [carModeId, setCarModeId] = useState<string | null>(null);
   const carModeIdRef = useRef<string | null>(null);
   // Connections-Hub: the board-unique id from firmware (`<ID=last6hex>` /
-  // JSON `id`). STABLE profile identity — beats the BT MAC / WiFi identity
+  // JSON `id`). STABLE profile identity -- beats the BT MAC / WiFi identity
   // in the memory key, so a car keeps one profile across renames and links.
   const carFwIdRef = useRef<string | null>(null);
   // The app preference mirrors the car's persisted boot AUTOJOIN setting;
@@ -604,14 +604,14 @@ export function useControlHub(routeCategory?: string) {
   // U-74: the last router lease the car reported (see DevicePrefs.lastRouterIp).
   const [lastRouterIp, setLastRouterIp] = useState<string | null>(null);
   // P8 (owner item E / F-91): the user's own "Car network" answer for THIS
-  // car — persisted per profile like every other pref, probed FIRST by the
+  // car -- persisted per profile like every other pref, probed FIRST by the
   // discovery plan. The state is local; the guarded writer below persists it.
   const [carNetworkHint, setCarNetworkHintState] = useState<string | null>(
     null,
   );
   const carNetworkHintRef = useRef<string | null>(null);
   carNetworkHintRef.current = carNetworkHint;
-  /** P8: the ONLY writer — a change-guarded, profile-persisting save (a user
+  /** P8: the ONLY writer -- a change-guarded, profile-persisting save (a user
       edit reaches the profile at once, P7/issue 8's rule), not a raw setter. */
   const setCarNetworkHint = (value: string | null) => {
     const next = value === null ? null : value.trim() || null;
@@ -620,7 +620,7 @@ export function useControlHub(routeCategory?: string) {
     persistPrefsRef.current?.({ carNetworkHint: next });
   };
   // U-121 B2 (owner 2026-10-24): the SSID half of the same "Car network"
-  // card — THE WI-FI NETWORK THE CAR IS AT. Same shape as the address half
+  // card -- THE WI-FI NETWORK THE CAR IS AT. Same shape as the address half
   // above: local state, change-guarded, profile-persisting single writer.
   // Auto-filled from car truth in the card; this is the user's override and
   // the app's fallback whenever telemetry.ssid is not there to read.
@@ -668,7 +668,7 @@ export function useControlHub(routeCategory?: string) {
   /**
    * D2 (U-68): how long a router request waits for the car's answer before it
    * is reported as unanswered. The car answers inside one STATE broadcast
-   * (1 s) or the 2 s REQ_STATE poll, so this is generous — long enough not to
+   * (1 s) or the 2 s REQ_STATE poll, so this is generous -- long enough not to
    * flap, short enough that a silent car does not leave the UI spinning.
    */
   const ROUTER_ACK_TIMEOUT_MS = 6000;
@@ -678,22 +678,22 @@ export function useControlHub(routeCategory?: string) {
    *
    * `handleConnect` and `handleWifiConnect` have always stored their failure in
    * the hub's `error` state and returned normally. That was survivable only
-   * while `error` had a renderer — ConnectionBanner. U-68 replaced the banner
+   * while `error` had a renderer -- ConnectionBanner. U-68 replaced the banner
    * with the rebuilt ConnectionSection, and with no surface and no return value
    * a FAILED connect looked exactly like a successful one: the app announced
-   * "Connected to <car>" and nothing was connected. The owner's report — *"the
+   * "Connected to <car>" and nothing was connected. The owner's report -- *"the
    * bluetooth is not build in the app and i am not able to connect the device to
-   * the app"* — is that bug.
+   * the app"* -- is that bug.
    *
    * A fake success is worse than no success: it sends the tester hunting for a
    * link that does not exist. So a connect now reports what happened, and the
    * UI is obliged to show it (F-61, F-62).
    *
-   * Adding a return value is backwards compatible — callers that ignore it are
+   * Adding a return value is backwards compatible -- callers that ignore it are
    * unaffected.
    */
 
-  // A-37: user mode-commit grace (ESP remote R-33 parity) — remember the token
+  // A-37: user mode-commit grace (ESP remote R-33 parity) -- remember the token
   // the USER chose plus the car-truth mode at commit time so the stale in-flight
   // echo (still the pre-commit mode) cannot undo the optimistic pick (that was
   // the dropdown flicker). Any CHANGED echo is car truth and adopts + clears.
@@ -736,11 +736,11 @@ export function useControlHub(routeCategory?: string) {
   // P7 / issue 8: the optimistic-commit grace as a NAMED predicate. It used
   // to live as an inline closure inside the telemetry-adopt block, which is
   // why the WIFICFG REPLY handler (`WIFICFG;WIFI|BT|AUTOJOIN;ON|OFF` answering
-  // a query or a set) adopted its value WITHOUT the grace — a reply that was
+  // a query or a set) adopted its value WITHOUT the grace -- a reply that was
   // in flight when the user flipped a toggle carried the PRE-flip state,
   // rolled the panel back, and (worse) PERSISTED the pre-flip value into the
   // per-car profile, so the wrong truth outlived the app restart. Every
-  // adoption path — STATE broadcast and reply alike — runs this one rule.
+  // adoption path -- STATE broadcast and reply alike -- runs this one rule.
   // A plain function on purpose: it only reads refs, so any render's
   // instance is current and no effect has to depend on its identity.
   const toggleChangeProtected = (
@@ -767,7 +767,7 @@ export function useControlHub(routeCategory?: string) {
   // Remote settings drawer (in-window, non-overflowing).
   // This copy of the drawer state was removed as dead: it was never returned
   // from this hook and never read. RemoteControlScreen has its OWN separate
-  // showSettings/setShowSettings pair, which IS live — the two were never
+  // showSettings/setShowSettings pair, which IS live -- the two were never
   // connected, and keeping a second one here only made that look accidental.
 
   const mountedRef = useRef(true);
@@ -811,7 +811,7 @@ export function useControlHub(routeCategory?: string) {
    *
    * U-125: the last link-down instant, so the reconnect dialog can say *when*
    * the car went silent instead of only *that* it went silent (the owner's
-   * freeze report is time-sensitive — "it was fine and then it froze").
+   * freeze report is time-sensitive -- "it was fine and then it froze").
    */
   const lastDisconnectAtRef = useRef<number | null>(null);
   const [lastDisconnectAgo, setLastDisconnectAgo] = useState<number | null>(
@@ -830,7 +830,7 @@ export function useControlHub(routeCategory?: string) {
 
   /**
    * A reconnection notice the Remote deck shows instead of a silent fail. It is
-   * the app's honest read of the drop — not a second stack of safety lines, not
+   * the app's honest read of the drop -- not a second stack of safety lines, not
    * an automatic re-dial.
    */
   const [reconnectingNotice, setReconnectingNotice] = useState<string | null>(
@@ -886,7 +886,7 @@ export function useControlHub(routeCategory?: string) {
     sppService.currentAddress ??
     sppService.getConnectionInfo().address ??
     (wifiIdentity ? `wifi:${wifiIdentity}` : null);
-  // Connections-Hub: prefer the firmware board id (`fw:<id>`) — stable + unique.
+  // Connections-Hub: prefer the firmware board id (`fw:<id>`) -- stable + unique.
   // The previous key is kept as `legacyMemoryKey` so a first link under the
   // new key migrates the stored prefs instead of starting from factory.
   const addressForMemory = carFwId ? `fw:${carFwId}` : legacyMemoryKey;
@@ -907,7 +907,7 @@ export function useControlHub(routeCategory?: string) {
     React.useCallback(() => {
       if (!addressForMemory) {
         setSavedPrefs(null);
-        // Round-6: no live link — still recall the last device's saved
+        // Round-6: no live link -- still recall the last device's saved
         // router names from the global spill so the Router panel isn't
         // empty after a power cycle (the car's `networks` echo re-syncs
         // to car truth the moment a link opens).
@@ -1005,9 +1005,9 @@ export function useControlHub(routeCategory?: string) {
   // cloud car profiles and adopt this car's row when it is newer than what
   // the phone holds (or the phone holds only factory defaults). Adopting
   // restores mode/speed/steer/trim/joystick + saved routers + Wi-Fi history
-  // so the car comes up exactly as the user last saved it — on any phone.
+  // so the car comes up exactly as the user last saved it -- on any phone.
   // Push happens in persistPrefs; pull happens here (last-saved-wins both
-  // ways; nothing secret is in the row — names only, never passwords).
+  // ways; nothing secret is in the row -- names only, never passwords).
   const cloudAdoptedRef = useRef<string | null>(null);
   // Registry claim guard: one claim attempt per car per session. Without it
   // every effect re-run (and every reconnect) would fire another RPC.
@@ -1046,7 +1046,7 @@ export function useControlHub(routeCategory?: string) {
         (r: CarProfileCloudRecord) => r.profile_key === addressForMemory,
       );
       if (!row) {
-        // First time this car is known in the cloud — push what we have.
+        // First time this car is known in the cloud -- push what we have.
         const local = await deviceMemory.read(addressForMemory);
         if (local && !isFreshDefaultPrefs(local)) {
           void saveCarProfile(local, addressForMemory).then((res) => {
@@ -1064,7 +1064,7 @@ export function useControlHub(routeCategory?: string) {
         const localTime = local.savedAt;
         const cloudTime = Date.parse(row.updated_at || "") || 0;
         if (localTime >= cloudTime) {
-          // The phone holds the newer save — push it instead of adopting.
+          // The phone holds the newer save -- push it instead of adopting.
           void saveCarProfile(local, addressForMemory).then((res) => {
             setProfileSync(
               res.ok
@@ -1112,14 +1112,14 @@ export function useControlHub(routeCategory?: string) {
       const rememberedRouterEnabled =
         merged.prefs.bootAutojoin ?? merged.prefs.autoJoinRouter ?? false;
       setAutoJoinRouterState(rememberedRouterEnabled);
-      // P8: the user's "Car network" answer restores with the profile too —
+      // P8: the user's "Car network" answer restores with the profile too --
       // a profile that forgot it would demote the manual override to a
       // once-per-session entry (F-91 says the override must PERSIST and win).
       if (typeof merged.prefs.carNetworkHint === "string")
         setCarNetworkHintState(merged.prefs.carNetworkHint || null);
       else if (merged.prefs.carNetworkHint === null)
         setCarNetworkHintState(null);
-      // U-121 B2: the SSID answer restores with the profile too — the card
+      // U-121 B2: the SSID answer restores with the profile too -- the card
       // must show what the owner last said the moment the profile loads.
       if (typeof merged.prefs.carSsidAnswer === "string")
         setCarSsidAnswerState(merged.prefs.carSsidAnswer || null);
@@ -1133,7 +1133,7 @@ export function useControlHub(routeCategory?: string) {
         setBtEnabled(merged.prefs.btEnabled);
       setBootAutojoin(null);
       // U-124 (owner item ⑧): restore the connection method the user chose on
-      // this device — the radio a connect (BT or Wi-Fi) is raised through. The
+      // this device -- the radio a connect (BT or Wi-Fi) is raised through. The
       // default (bluetooth) is the right pick for a first connect on this
       // device; a remembered pick survives a power cycle.
       if (typeof merged.prefs.connMethod === "string")
@@ -1150,8 +1150,8 @@ export function useControlHub(routeCategory?: string) {
         );
       }
       // R4-5 (owner: "after being connected, the car shares its info to the
-      // app, then the database — and back"): the adopted profile restores
-      // the last-used router too — the smart-link recency seed AND the
+      // app, then the database -- and back"): the adopted profile restores
+      // the last-used router too -- the smart-link recency seed AND the
       // home-router address field, so the next STA connect is one tap.
       if (merged.prefs.lastWifiSsid) {
         setWifiSsid((cur) => cur || merged.prefs.lastWifiSsid!);
@@ -1170,7 +1170,7 @@ export function useControlHub(routeCategory?: string) {
 
   // Persist device prefs whenever the user changes a remembered value.
   // Round-6 (bug): read the CURRENT saved-router names from a live ref, not
-  // from the `savedPrefs` closure — the old closure captured a stale copy of
+  // from the `savedPrefs` closure -- the old closure captured a stale copy of
   // `savedRouters: []` at hook-scope, so any later speed/steer persist wiped
   // the saved-router mirror back to empty (networks vanished after power
   // cycle). The ref tracks the live `carNetworks` (car echo + optimistic
@@ -1212,7 +1212,7 @@ export function useControlHub(routeCategory?: string) {
         ),
         autoJoinRouter,
         // U-124 (owner item ⑧): the connection method the user chose on this
-        // device — survives a disconnect and a power cycle, and is the radio a
+        // device -- survives a disconnect and a power cycle, and is the radio a
         // connect (BT or Wi-Fi) is raised through. A disconnected connect never
         // changes it; a factory reset of the car never clears it (the pick is
         // a device choice, not a car fact).
@@ -1233,7 +1233,7 @@ export function useControlHub(routeCategory?: string) {
         // U-121 B2: the two "Car network" answers ride EVERY patch. This
         // backend REPLACES the stored record (deviceMemory.write = one
         // setItem), so a field missing from this base is not "kept", it is
-        // ERASED by the next unrelated save — wifiHistory/fullscreen above
+        // ERASED by the next unrelated save -- wifiHistory/fullscreen above
         // exist for exactly that reason, and the card's two answers now do
         // too (an owner who typed their car's network would otherwise lose it
         // the next time the speed changed).
@@ -1349,7 +1349,7 @@ export function useControlHub(routeCategory?: string) {
     void flushAppLogs().catch(() => {});
   }, [connected, wifiConnected]);
   // U-110: a live link retires any "connection lost?" prompt.
-  // It can only be stale once the car is answering again — whether on the same
+  // It can only be stale once the car is answering again -- whether on the same
   // transport that was retrying or on another one.
   useEffect(() => {
     if (connected || wifiConnected) setReconnectDue(false);
@@ -1407,7 +1407,7 @@ export function useControlHub(routeCategory?: string) {
       uptimeMs: telemetry.uptimeMs ?? null,
       statusJson: {
         mode: telemetry.mode ?? null,
-        // U-96i: this used to carry telemetry.id — the BOARD ID under a key
+        // U-96i: this used to carry telemetry.id -- the BOARD ID under a key
         // named fw. Identity has its own column (board_id); fw is the version.
         fw: telemetry.fwVersion ?? null,
         free_heap: telemetry.freeHeap ?? null,
@@ -1434,7 +1434,7 @@ export function useControlHub(routeCategory?: string) {
   // counter. The car's boot counter only ever moves forward, so a count HIGHER
   // than the one we last saw for this car means it rebooted. We seed the last
   // seen value from the persisted per-car `diagnostics.bootCount` (survives an
-  // app restart), then compare live; the FIRST observation only seeds — it never
+  // app restart), then compare live; the FIRST observation only seeds -- it never
   // raises a false prompt. Previously the only restart signal was the SPP
   // backoff banner, and only after the retries were exhausted.
   const lastBootSeenRef = useRef<number | null>(null);
@@ -1473,7 +1473,7 @@ export function useControlHub(routeCategory?: string) {
   );
   /**
    * D2 (U-68): the router-answer consumer, reached from the telemetry path via
-   * a ref for the same reason `handleWifiProvisionReply` is — the telemetry
+   * a ref for the same reason `handleWifiProvisionReply` is -- the telemetry
    * callback is registered once and must not be re-subscribed when the
    * consumer's identity changes.
    */
@@ -1571,8 +1571,8 @@ export function useControlHub(routeCategory?: string) {
   useEffect(() => {
     const applyTelemetry = (t: CarTelemetry) => {
       if (!mountedRef.current) return;
-      // U-121 Phase D (owner 2026-10-23): every frame the car sends — over
-      // EITHER link — refreshes the silence clock. A frozen car stops
+      // U-121 Phase D (owner 2026-10-23): every frame the car sends -- over
+      // EITHER link -- refreshes the silence clock. A frozen car stops
       // producing frames while its transport stays nominally up, so this
       // stamp is the half `carSilent` reads (the timer half evaluates it).
       lastCarFrameRef.current = Date.now();
@@ -1599,7 +1599,7 @@ export function useControlHub(routeCategory?: string) {
       if (t.id) carFwIdRef.current = t.id.trim() || null;
       // Mode: always mirror (applyRemoteState parity). X-8: incoming tokens
       // are canonicalized so old cars' MODE=BT still mirrors the 4WD4M row.
-      // A-37: R-33 parity — within MODE_CHANGE_GRACE_MS of selectMode, an echo
+      // A-37: R-33 parity -- within MODE_CHANGE_GRACE_MS of selectMode, an echo
       // still equal to the PRE-commit mode is the stale race line (skip, the
       // optimistic pick stands); a changed echo is car truth → adopt + clear.
       if (t.mode) {
@@ -1615,7 +1615,7 @@ export function useControlHub(routeCategory?: string) {
         if (!staleRace) {
           // P7 / issue 8: the car's OWN mode button (or a mode change made
           // from another phone) must reach the per-car profile, not just the
-          // live state — selectMode persists its pick, so adoption must too,
+          // live state -- selectMode persists its pick, so adoption must too,
           // or the app resurrected the PREVIOUS mode after a restart. Stored
           // as the local CarMode id (selectMode's shape), never the raw car
           // token; change-guarded so the steady 1 Hz echo schedules nothing.
@@ -1633,16 +1633,16 @@ export function useControlHub(routeCategory?: string) {
             });
         }
       }
-      // Speed mirror — car-truth, change-guarded, range-clamped (owner
-      // 2026-09-29: "speed is malicious — mid-drive it shows something else").
+      // Speed mirror -- car-truth, change-guarded, range-clamped (owner
+      // 2026-09-29: "speed is malicious -- mid-drive it shows something else").
       // Rules, in order:
       //   • skipped entirely while NAV is editing (state.cpp parity);
-      //   • magnitude only — SPD0 is the stop echo and keeps the display;
+      //   • magnitude only -- SPD0 is the stop echo and keeps the display;
       //   • clamped into the car's accepted 100..255 window BEFORE
-      //     quantizing (the car clamps there too — Config.h MIN/MAX), so an
+      //     quantizing (the car clamps there too -- Config.h MIN/MAX), so an
       //     out-of-window echo is noise, never a new speed to display;
       //   • applied ONLY on a state-changing frame (STATUS "Speed set"/mode
-      //     change — the car confirming an actual speed), never on the
+      //     change -- the car confirming an actual speed), never on the
       //     steady STATE echo, which raced the user's in-flight slider edit
       //     and snapped the strip to a different number mid-drag.
       if (!navActiveRef.current && t.speed != null) {
@@ -1657,7 +1657,7 @@ export function useControlHub(routeCategory?: string) {
             if (next !== speedRef.current) {
               setSpeed(next);
               // P7 / issue 8: a speed the CAR confirmed (its own button, a mode
-              // change, another phone) now reaches the profile as well —
+              // change, another phone) now reaches the profile as well --
               // adoption used to update live state only, so the app resurrected
               // the pre-change speed after a restart. Same guarded writer as
               // selectMode's path.
@@ -1712,7 +1712,7 @@ export function useControlHub(routeCategory?: string) {
         consumeRouterAnswerRef.current?.(t.reply);
         // P7 (owner item D): the car's EVENT-LOG answers ride the SAME slot
         // (LOG;GET windows). This consumer ignores every reply that is not a
-        // LOG;GET — the other consumers ignore what is not theirs.
+        // LOG;GET -- the other consumers ignore what is not theirs.
         carLogReplyRef.current?.(t.reply);
       }
       // U-74: remember a router lease as soon as the car reports one. The car
@@ -1734,12 +1734,12 @@ export function useControlHub(routeCategory?: string) {
       // The car broadcasts its three persisted transport settings on every STATE
       // line (`;WIFI=` / `;BT=` / `;AUTOJOIN=`) and in every WS JSON frame
       // (`wifi_enabled` / `bt_enabled` / `boot_autojoin`). carProtocol has parsed
-      // them since U-105, but NOTHING applied them — so a fresh phone (or a
+      // them since U-105, but NOTHING applied them -- so a fresh phone (or a
       // cleared profile) showed "don't know" until the user queried each toggle
       // by hand. Adopt car truth here, so the panel agrees with the car the
       // moment a link comes up. A just-flipped toggle is protected for the same
       // short grace as the mode commit: the 1 Hz broadcast is NOT a neutral
-      // authority — a pre-command frame is in flight for up to a second after
+      // authority -- a pre-command frame is in flight for up to a second after
       // the tap, and adopting it would roll the panel back AND persist the
       // pre-flip value into the per-car profile (the P7/issue-8 defect, which
       // is why this same rule also gates the WIFICFG reply path). Persistence
@@ -1793,7 +1793,7 @@ export function useControlHub(routeCategory?: string) {
           });
         }
         // U-117: the car's WEB PAGE state (`;PAGE=` / `page_on`) is adopted
-        // with the same change-guard as its siblings — the steady 1 Hz echo
+        // with the same change-guard as its siblings -- the steady 1 Hz echo
         // persists nothing, a genuine flip writes the per-car profile. No
         // commit-grace: the page state is a car fact with no optimistic user
         // edit on this path (the panel's own tap answers via the WIFICFG reply
@@ -1809,14 +1809,14 @@ export function useControlHub(routeCategory?: string) {
       }
 
       // P5 (firmware 1.3.13): adopt the car's LINKCAP verdict straight from
-      // the telemetry stream — it rides every STATE line and every WS JSON
+      // the telemetry stream -- it rides every STATE line and every WS JSON
       // frame. No commit-grace: this is a car fact, not a user edit, so no
       // optimistic value exists to protect.
       if (typeof t.linkCap === "boolean") setLinkCap(t.linkCap);
-      // The car-side scan answer (ROUTERS;SCAN, firmware v2) — feeds the
+      // The car-side scan answer (ROUTERS;SCAN, firmware v2) -- feeds the
       // Connectivity panel's nearby list (shown after an explicit Search).
       // Change-guarded so steady frames don't thrash. U-120 item 12: smart-link
-      // no longer reads it — the pick is recency-only.
+      // no longer reads it -- the pick is recency-only.
       if (t.scan !== undefined) {
         setCarScan((prev) =>
           prev && prev.length === t.scan!.length
@@ -1831,7 +1831,7 @@ export function useControlHub(routeCategory?: string) {
       // D6 (U-68): the car ALSO sends the registry as a `NETW;…` text line on
       // every transport, and that is the only shape a Bluetooth link carries.
       // Both feed the same state, so the router list is no longer a WiFi-shaped
-      // accident (F-66) — it is a property of the connection, which is what
+      // accident (F-66) -- it is a property of the connection, which is what
       // lets it be managed over Bluetooth at all.
       const incomingRouters =
         t.networks && Array.isArray(t.networks)
@@ -1843,7 +1843,7 @@ export function useControlHub(routeCategory?: string) {
         const incoming: string[] = incomingRouters;
         // P7 / issue 8: a registry changed on ANOTHER surface (a second
         // phone, the car's own answer to ROUTERS;ADD/DEL) adopted into live
-        // state here but never reached the per-car profile — the next
+        // state here but never reached the per-car profile -- the next
         // restart resurrected the stale list from disk. Change-guarded on the
         // same mirror the state setter uses, so the steady 1 s broadcast
         // schedules no write.
@@ -1908,13 +1908,13 @@ export function useControlHub(routeCategory?: string) {
     const offStatus = sppService.onStatus((kind, message) => {
       if (!mountedRef.current) return;
       // FIN-50: FIN-44's dedupe compares against sppStatusMsgRef, but the ref
-      // was never WRITTEN — every comparison saw `null`, so the 'error'
+      // was never WRITTEN -- every comparison saw `null`, so the 'error'
       // same-message guard never matched and the reconnect burst kept
       // re-rendering. Keep it truthful (ref write = no re-render).
       sppStatusMsgRef.current = message ?? null;
       // U-120 Phase C: the SILENT auto-reconnect burst is GONE (nothing
       // retries on its own anymore), so the FIN-50 burst collapse has
-      // nothing left to collapse — every status reaches the UI exactly as
+      // nothing left to collapse -- every status reaches the UI exactly as
       // emitted, and the reconnect dialog owns recovery.
       const presentationKind = kind;
       const presentationMsg = message ?? null;
@@ -1924,7 +1924,7 @@ export function useControlHub(routeCategory?: string) {
       // every attempt even though nothing changed). Transitions still render.
       setSppStatus((prevKind) => {
         if (prevKind === presentationKind) {
-          // Same state again — only 'error' carries a NEW message worth a repaint.
+          // Same state again -- only 'error' carries a NEW message worth a repaint.
           if (
             presentationKind !== "error" ||
             presentationMsg === sppStatusMsgRef.current
@@ -1985,13 +1985,13 @@ export function useControlHub(routeCategory?: string) {
               setLinkVerified(false);
             }
           }
-          // U-113 P2: SPP is down — hide the BT chip unless BLE still holds
+          // U-113 P2: SPP is down -- hide the BT chip unless BLE still holds
           // a link (the two BT transports are independent transports).
           if (!bleService.isConnected) setBtLinked(false);
           setDriveStatusOnce("Stop");
           setDriveDirOnce("S");
           // U-120 Phase C: NO silent auto-reconnect. An unexpected
-          // Bluetooth drop raises the reconnect dialog at once — the
+          // Bluetooth drop raises the reconnect dialog at once -- the
           // dialog names the method and only reconnects on an explicit yes.
           // The U-110 rule survives at presentation level: while ANY link
           // answers, `!linked` keeps the dialog hidden; the guard below also
@@ -2016,18 +2016,18 @@ export function useControlHub(routeCategory?: string) {
           sppWasConnectedRef.current = false;
           setSppStatusMsg(presentationMsg ?? "Connection error");
           setDeviceName("");
-          // U-98: same rule as "disconnected" — a failed Bluetooth attempt
+          // U-98: same rule as "disconnected" -- a failed Bluetooth attempt
           // must not un-verify the Wi-Fi link that is still up.
           if (!wifiService.isConnected && !bleService.isConnected) {
             setConnected(false);
             setLinkVerified(false);
           }
-          // U-113 P2: SPP is down — hide the BT chip unless BLE still holds
+          // U-113 P2: SPP is down -- hide the BT chip unless BLE still holds
           // a link (the two BT transports are independent transports).
           if (!bleService.isConnected) setBtLinked(false);
           setDriveStatusOnce("Stop");
           setDriveDirOnce("S");
-          // U-120 Phase C: same rule as "disconnected" — no automatic
+          // U-120 Phase C: same rule as "disconnected" -- no automatic
           // retry; the user is asked, with the method named, and decides.
           if (
             hadLiveConnection &&
@@ -2108,14 +2108,14 @@ export function useControlHub(routeCategory?: string) {
           setWifiConnected(false);
           setConnecting(false);
           // The link that was verified is gone. Leaving this true would let the
-          // next status frame read as "live" before any car had answered —
+          // next status frame read as "live" before any car had answered --
           // which is exactly the stale-visual report ("the app is still in the
           // old state").
           if (!sppService.isConnected && !bleService.isConnected) {
             setLinkVerified(false);
           }
           // U-120 Phase C: "disconnected" is the MANUAL path (disconnect()).
-          // The user chose to drop the link — no dialog asks them to reconnect.
+          // The user chose to drop the link -- no dialog asks them to reconnect.
           setReconnectDue(false);
           // Only clear the global "connected" if SPP/BLE are also down.
           if (!sppService.isConnected && !bleService.isConnected) {
@@ -2128,7 +2128,7 @@ export function useControlHub(routeCategory?: string) {
         // app looked green while every command vanished (the owner's "the app
         // freezes / the car is still connected but nothing works"). The
         // service announces the drop; this handler tells the UI the truth
-        // immediately AND raises the reconnect dialog — no automatic re-dial
+        // immediately AND raises the reconnect dialog -- no automatic re-dial
         // runs anymore (owner item 8), so recovery is the user's call: one
         // dialog naming the method (Wi-Fi), Reconnect or Cancel.
         case "reconnecting":
@@ -2142,7 +2142,7 @@ export function useControlHub(routeCategory?: string) {
             setDeviceName("");
           }
           // U-110's rule at presentation level too: while the car answers on
-          // Bluetooth, a Wi-Fi-shaped loss is stale — don't ask.
+          // Bluetooth, a Wi-Fi-shaped loss is stale -- don't ask.
           if (
             !wifiService.isManualClose &&
             !(sppService.isConnected || bleService.isConnected)
@@ -2153,7 +2153,7 @@ export function useControlHub(routeCategory?: string) {
             setReconnectDue(false);
           }
           // U-LINK1 (2026-11-09): an unexpected drop used to leave no trace
-          // anywhere — the owner could only report that it "resets sometime".
+          // anywhere -- the owner could only report that it "resets sometime".
           // Ship the socket's own closing facts (code, reason, uptime, frames)
           // to app_logs, where the admin Logs tab can read them, so the next
           // occurrence is diagnosable instead of anecdotal.
@@ -2178,13 +2178,13 @@ export function useControlHub(routeCategory?: string) {
             setDeviceName("");
           }
           // U-120 Phase C: a failed dial's rescue is still automatic
-          // FINDING, not reconnecting — the user asked to connect (or said
+          // FINDING, not reconnecting -- the user asked to connect (or said
           // yes to the dialog), and when the car moved routers the old
           // address is dead by definition, so the sweep runs instead of
           // re-dialing a corpse. The sweep already has inflight/cooldown/
           // manual-close guards, so this cannot hammer the network or
           // reopen a link the user closed.
-          // auto-discover removed per U-120 Phase C — user must tap Connect.
+          // auto-discover removed per U-120 Phase C -- user must tap Connect.
           break;
         default:
           break;
@@ -2198,7 +2198,7 @@ export function useControlHub(routeCategory?: string) {
       offWifi();
       offWifiStatus();
     };
-    // NOTE: deps are intentionally empty — activeMode is read via
+    // NOTE: deps are intentionally empty -- activeMode is read via
     // carModesRef (fresh on every telemetry frame) and setActiveMode is a
     // stable setState.  The old [activeMode] dependency tore down and
     // re-created the subscription on every mode change, which caused the
@@ -2206,10 +2206,10 @@ export function useControlHub(routeCategory?: string) {
   }, []);
 
   // U-121 Phase D (owner 2026-10-23): "the car freezes and the app doesn't
-  // know about that." A live transport says nothing about a live car — the
+  // know about that." A live transport says nothing about a live car -- the
   // owner's freeze keeps the link nominally up while the car stops answering
   // entirely. This is the detector: while a link is up, a bounded 2 s tick
-  // evaluates the PURE `isCarSilent` rule against two refs — the last car
+  // evaluates the PURE `isCarSilent` rule against two refs -- the last car
   // frame (stamped at the top of applyTelemetry, over EITHER link) and the
   // link-up instant (so a car that freezes during connect is caught too).
   // No interval runs while nothing is linked; the state resets on every link
@@ -2271,12 +2271,12 @@ export function useControlHub(routeCategory?: string) {
 
   // check if SPP is supported on this device
   const sppSupported = sppService.supported;
-  // U-120: the page-state triple — the HUB's public `carPageServing` opinion
+  // U-120: the page-state triple -- the HUB's public `carPageServing` opinion
   // (returned below). Screens read that opinion, never `pageOn` directly.
   //
   // U-124 ⑫ (owner 2026-10-24: "the ip is not hidden anywhere … fix these
   // when webpage is off"): this used to be a REF whose triple NOTHING ever
-  // wrote — and the Remote chip read `hub.carPageServing?.current`, which on
+  // wrote -- and the Remote chip read `hub.carPageServing?.current`, which on
   // a ref-of-triple was the OBJECT `{current, old, changeFlag}` (always
   // truthy), so the broadcast-IP chip never hid no matter what the car
   // reported. The opinion is now the OBJECT ITSELF, derived at render time
@@ -2302,7 +2302,7 @@ export function useControlHub(routeCategory?: string) {
   // hub is the focused screen, so the Tools+Remote pair never sends
   // duplicate REQ_STATEs to the same car (bug: two wsRefs polled before).
   const isFocused = useIsFocused();
-  // A-14: the poll loop depends ONLY on focus — `connected` is read from a
+  // A-14: the poll loop depends ONLY on focus -- `connected` is read from a
   // fresh ref, so connect/disconnect churn never tears down and re-creates
   // the interval (was a flicker source: the interval restarted whenever
   // `connected`/`wifiConnected` flipped, right when the link was recovering).
@@ -2324,10 +2324,10 @@ export function useControlHub(routeCategory?: string) {
 
   // P7 / issue 8: a focus gain is a re-sync moment. The car's own buttons  // (mode on the car, toggles changed from a second phone) move state while
   // this app is parked on another screen; previously nothing was re-read
-  // until the LINK bounced — the three toggles were queried only on the
+  // until the LINK bounced -- the three toggles were queried only on the
   // link-up transition, and the poll above only restarts its 2 s tick on
   // return. One REQ_STATE refreshes mode/speed/trim AND the toggles (they
-  // ride every STATE line — WebServerComm's /status JSON and ModeManager's
+  // ride every STATE line -- WebServerComm's /status JSON and ModeManager's
   // `;WIFI=`/`;BT=`/`;AUTOJOIN=` keys), so a single line per focus-gain is
   // the whole fix. Fire-and-forget, same as the poll.
   useEffect(() => {
@@ -2382,7 +2382,7 @@ export function useControlHub(routeCategory?: string) {
       // connectToDevice calls createBond() and waits), which is what raises
       // Android's pairing dialog (PIN 1234 on the cars). The old U-98 guard
       // REFUSED any unbonded device with "pair the car in Android Settings
-      // first" — so a brand-new car, or one that had been factory-reset, could
+      // first" -- so a brand-new car, or one that had been factory-reset, could
       // never be connected from the app at all. `bonded` is now presentation
       // only (it labels a row "Paired"); it never gates the connect.
       // The method is captured here and persisted with the device profile, so
@@ -2456,7 +2456,7 @@ export function useControlHub(routeCategory?: string) {
   );
 
   // The user SAID YES to the reconnect dialog's Bluetooth method: retry the
-  // remembered device once. No silent backoff follows (U-120 Phase C) — a
+  // remembered device once. No silent backoff follows (U-120 Phase C) -- a
   // failure surfaces through the hub's error, and a fresh drop re-asks.
   const handleSppsRetry = useCallback(async () => {
     setReconnectDue(false);
@@ -2477,23 +2477,23 @@ export function useControlHub(routeCategory?: string) {
   // reconnect card always had, and Cancel is handleReconnectPromptCancel,
   // which clears BOTH the backoff flag and the restart notice.
 
-  // UX-1 (2026-10-02 audit): a connect failure surfaces ONCE — through the
+  // UX-1 (2026-10-02 audit): a connect failure surfaces ONCE -- through the
   // hub's `error` (the ConnectionBanner is the single problem surface on the
   // Control Panel). The extra toast here was the duplicate-message defect
   // the 2026-09-30 cleanup killed, reintroduced by the picker bridge.
   /**
    * U-80 (2026-10-03): LOOK for the car without being asked. Owner ruling:
    * discovery on a new network is AUTOMATIC. Two lookups, cheapest first:
-   *   1. the remembered router lease (U-74) — one HTTP probe;
+   *   1. the remembered router lease (U-74) -- one HTTP probe;
    *   2. a bounded /24 sweep of the phone's own subnet (U-74b engine).
-   * Pure lookups; never mutates connection state — the caller decides.
+   * Pure lookups; never mutates connection state -- the caller decides.
    */
   const findCarForUser = useCallback(async (): Promise<{
     ok: boolean;
     host: string | null;
   }> => {
     try {
-      // P8 (owner item E / F-91): the ordered plan runs BEFORE the sweep —
+      // P8 (owner item E / F-91): the ordered plan runs BEFORE the sweep --
       // the user's own "Car network" hint first (a live hit at the user's
       // address is authoritative and ends the search), then the car's mDNS
       // name, then the last router lease the car reported, and only then
@@ -2526,7 +2526,7 @@ export function useControlHub(routeCategory?: string) {
         candidates,
         // F-65 (2026-10-13): the sweep passes the FLEET registry of own-AP
         // names, not the donor's name. It used to pass `OWN_AP_NAME`
-        // ("WirelessCar_Wifi") — the donor car's hotspot — so a 4WD4M car
+        // ("WirelessCar_Wifi") -- the donor car's hotspot -- so a 4WD4M car
         // (AP `4WDCar_Wifi`) NEVER matched, and every rescue path that ran
         // this sweep (WS error, half-open link, refused connect, phone moved
         // to a new network) ended in "car not found" even though the car was
@@ -2547,7 +2547,7 @@ export function useControlHub(routeCategory?: string) {
       // A failed connect is indistinguishable from success just by looking at
       // the flags; clear everything stale so the next attempt starts from a
       // clean board. (U-69: the old code stored the failure and returned
-      // normally — the caller could not tell, and the ConnectionPanel kept
+      // normally -- the caller could not tell, and the ConnectionPanel kept
       // saying "Connected to <car>".) The live state is NOT touched here: it
       // is owned by the status subscriptions, and the failure path in this
       // callback clears only the connect action itself.
@@ -2557,7 +2557,7 @@ export function useControlHub(routeCategory?: string) {
       if (!wifiService.isConnected) setWifiConnected(false);
       setConnectingAddress(null);
       // OPS-2: the ToolsScreen bridge calls setWifiUrl(options.url) and then
-      // this handler in the SAME tick — the `wifiUrl` state has not re-rendered
+      // this handler in the SAME tick -- the `wifiUrl` state has not re-rendered
       // yet, so a first connect would dial the bundled default instead of the
       // restored address. An explicit override is dialled directly.
       const effectiveUrl = overrideUrl?.trim() || wifiUrl;
@@ -2579,7 +2579,7 @@ export function useControlHub(routeCategory?: string) {
       setWirelessMethod("wifi");
       setConnecting(true);
       setLinkVerified(sppService.isConnected || bleService.isConnected);
-      // Deliver over the ONE shared socket every hub reads — the SAME
+      // Deliver over the ONE shared socket every hub reads -- the SAME
       // WebSocket the website page (http://192.168.245.1) uses for drive.
       // R1: connect() only proves the socket opened, so wait for the car to
       // actually answer before claiming a working link.
@@ -2615,8 +2615,8 @@ export function useControlHub(routeCategory?: string) {
           }, 200);
           return { ok: true, message: "Connected." };
         }
-        // The socket opened but the car never spoke — a half-open link. U-93:
-        // do NOT give up here — the address may simply be stale (the car moved
+        // The socket opened but the car never spoke -- a half-open link. U-93:
+        // do NOT give up here -- the address may simply be stale (the car moved
         // routers and this is the old lease). Look, exactly like the refused
         // path below.
         const lookedHalf = await findCarForUser();
@@ -2631,7 +2631,7 @@ export function useControlHub(routeCategory?: string) {
               setConnMethodState("wifi");
               persistPrefsRef.current?.({ connMethod: "wifi" });
               showConnectionMessage(
-                `Car found automatically at ${lookedHalf.host} — connected.`,
+                `Car found automatically at ${lookedHalf.host} -- connected.`,
                 "success",
               );
               setTimeout(() => {
@@ -2656,7 +2656,7 @@ export function useControlHub(routeCategory?: string) {
       } catch (e) {
         // U-80 (owner 2026-10-03, "automatic"): the phone probably just followed
         // the car onto a NEW router and the old address is dead. Before giving
-        // up, LOOK for the car automatically — remembered lease first (one
+        // up, LOOK for the car automatically -- remembered lease first (one
         // probe), then a bounded /24 sweep of the phone's own subnet. Every
         // ingredient is app-local (NetInfo + the car's own /status), so this
         // needs no new APK and costs nothing when the phone is somewhere else.
@@ -2672,7 +2672,7 @@ export function useControlHub(routeCategory?: string) {
               setConnMethodState("wifi");
               persistPrefsRef.current?.({ connMethod: "wifi" });
               showConnectionMessage(
-                `Car found automatically at ${looked.host} — connected.`,
+                `Car found automatically at ${looked.host} -- connected.`,
                 "success",
               );
               setTimeout(() => {
@@ -2688,12 +2688,12 @@ export function useControlHub(routeCategory?: string) {
           }
         }
         // U-93: the rescue above already looked; the honest message now NAMES
-        // the real suspect — a stale address from the car's previous network —
+        // the real suspect -- a stale address from the car's previous network --
         // instead of a bare service error.
         const reason =
           e instanceof Error
-            ? `Could not connect (${e.message}). The car's address may have changed — make sure this phone is on the same network as the car, then try again.`
-            : "Could not connect. The car's address may have changed — make sure this phone is on the same network as the car, then try again.";
+            ? `Could not connect (${e.message}). The car's address may have changed -- make sure this phone is on the same network as the car, then try again.`
+            : "Could not connect. The car's address may have changed -- make sure this phone is on the same network as the car, then try again.";
         if (mountedRef.current) {
           setError(reason);
           setWifiConnected(false);
@@ -2720,12 +2720,12 @@ export function useControlHub(routeCategory?: string) {
   // user), run the SAME bounded discovery and reconnect by itself.
   //
   // The phone-network watcher observes the phone's network for display purposes
-  // only — no longer auto-reconnects. Network changes are tracked but do not
+  // only -- no longer auto-reconnects. Network changes are tracked but do not
   // trigger any dial or connect action; the user must use the Connect button.
   //
   // U-124 ②: publishing the label is pulled out into its own callback so the
   // permission path below can re-read NetInfo the moment the OS starts
-  // handing the SSID over — one writer for the pair (ssid + label), so they
+  // handing the SSID over -- one writer for the pair (ssid + label), so they
   // can never disagree.
   const publishPhoneNetState = useCallback((state: NetInfoState) => {
     // U-108 Phase 4: keep the phone-network truth fresh on EVERY event (not
@@ -2734,7 +2734,7 @@ export function useControlHub(routeCategory?: string) {
     setPhoneSsid(ssid);
     // U-118: and keep the rendered label in step with it (same event, so the
     // SSID and the label can never disagree). 2026-10-25 (owner): the subnet
-    // that used to ride along as a stand-in name is GONE — a mask is not a
+    // that used to ride along as a stand-in name is GONE -- a mask is not a
     // name, and the chip on the Remote's first bar is there to NAME the
     // network this phone is on.
     setPhoneNetworkLabel(
@@ -2757,7 +2757,7 @@ export function useControlHub(routeCategory?: string) {
       if (prev === null || prev === next) return;
       // P8 (owner item E / F-91): a DOWN event (the phone lost Wi-Fi, or
       // isConnected flipped false) is recorded as a sentinel, so the moment
-      // the phone comes back on ANY network — even the same SSID — the next
+      // the phone comes back on ANY network -- even the same SSID -- the next
       // event is a genuine change and the car is re-found. Previously the
       // down event just updated the key, so a rejoin to the SAME network
       // was indistinguishable from "nothing happened" and the app sat on a
@@ -2781,7 +2781,7 @@ export function useControlHub(routeCategory?: string) {
   // network change, including a switch). What it could not do is get the NAME:
   // Android withholds the SSID until the app holds ACCESS_FINE_LOCATION, and
   // this app only ever asked for that permission as a side effect of a
-  // Bluetooth scan — so a session that never scanned read "name hidden".
+  // Bluetooth scan -- so a session that never scanned read "name hidden".
   //
   // So the ask is tied to the fact it exists for: while a Wi-Fi network is
   // live and UNNAMED, request the permission ONCE and re-read NetInfo when it
@@ -2820,12 +2820,12 @@ export function useControlHub(routeCategory?: string) {
       try {
         await wifiService.sendLine("LINK;DROP;WIFI");
       } catch {
-        /* ignore — link may already be dead */
+        /* ignore -- link may already be dead */
       }
       try {
         await wifiService.sendLine("S");
       } catch {
-        /* ignore — link may already be dead */
+        /* ignore -- link may already be dead */
       }
       try {
         await wifiService.sendLine("SPD0");
@@ -2863,7 +2863,7 @@ export function useControlHub(routeCategory?: string) {
 
   // U-113 P2 (owner issue 3): a BLUETOOTH-ONLY disconnect. The Remote
   // screen's BT chip used to call the full `handleDisconnect`, which tore
-  // the Wi-Fi link down too — the owner's "each must really disconnect its
+  // the Wi-Fi link down too -- the owner's "each must really disconnect its
   // own method". This safe-stops over Bluetooth, closes SPP + BLE, and
   // LEAVES the Wi-Fi link up: `connected` / `linkVerified` are only cleared
   // by the guarded paths when no answered Wi-Fi link remains (the same rule
@@ -2881,12 +2881,12 @@ export function useControlHub(routeCategory?: string) {
         try {
           await sppService.sendLine("LINK;DROP;BT");
         } catch {
-          /* ignore — link may already be dead */
+          /* ignore -- link may already be dead */
         }
         try {
           await sppService.sendLine("S");
         } catch {
-          /* ignore — link may already be dead */
+          /* ignore -- link may already be dead */
         }
         try {
           await sppService.sendLine("SPD0");
@@ -2919,7 +2919,7 @@ export function useControlHub(routeCategory?: string) {
         }
         setDeviceName("");
       }
-      // The car heard S / SPD0 over BT — "Stop" is honest on every surface.
+      // The car heard S / SPD0 over BT -- "Stop" is honest on every surface.
       setDriveStatusOnce("Stop");
       setDriveDirOnce("S");
       showConnectionMessage("Bluetooth disconnected.", "success");
@@ -2949,7 +2949,7 @@ export function useControlHub(routeCategory?: string) {
   // ---- v1.4.0 WiFi provisioning (app → BT → car) ----
   // Sends WIFICFG;<ssid>;<password> over the Bluetooth link; the car stores
   // the pair in Preferences and REJOINS that router. v2: it does NOT switch to
-  // a webserver mode — the web layer is always-on in 4WD4M — so the car's STATE
+  // a webserver mode -- the web layer is always-on in 4WD4M -- so the car's STATE
   // echo carries REPLY=WIFICFG;…
   const handleWifiProvision = useCallback(async () => {
     const ssid = wifiSsid.trim();
@@ -2967,7 +2967,7 @@ export function useControlHub(routeCategory?: string) {
     setError(null);
     try {
       await sppService.sendLine(buildWifiConfigLine(ssid, wifiPassword));
-      // A-15 (device-round-2): update the deck optimistically — show the
+      // A-15 (device-round-2): update the deck optimistically -- show the
       // just-sent network immediately instead of waiting for the car's
       // REPLY (the stale default-SSID bug). The car's T-35 confirm
       // (sendStateOn → REPLY=WIFICFG;STORED;<ssid>) re-confirms anyway.
@@ -2977,7 +2977,7 @@ export function useControlHub(routeCategory?: string) {
       // STATE;IP= broadcasts the router IP for the user to dial.
       wifiService.disconnect().catch(() => {});
       showConnectionMessage(
-        `Sent WiFi "${ssid}" to the car — it is joining that network. Join it on this phone too; the U-80 prompt will remind you.`,
+        `Sent WiFi "${ssid}" to the car -- it is joining that network. Join it on this phone too; the U-80 prompt will remind you.`,
         "success",
       );
     } catch (e) {
@@ -3027,7 +3027,7 @@ export function useControlHub(routeCategory?: string) {
         // Unlike the transport toggles, the PAGE flip has NO optimistic-commit
         // grace on the reply path: the request is one-shot (the panel sends
         // ON or OFF and the car echoes the result), so a late echo of the
-        // pre-flip value can never be a stale race line — adopting it would be
+        // pre-flip value can never be a stale race line -- adopting it would be
         // a lie, not a protection. Adopt every PAGE reply, but only PERSIST on
         // a real change (U-117: the persist used to sit outside the guard, so
         // every echo re-wrote the profile).
@@ -3048,7 +3048,7 @@ export function useControlHub(routeCategory?: string) {
         // P7 / issue 8: the reply runs the SAME optimistic-commit grace as the
         // STATE adoption path. A query answer (or set echo) in flight when the
         // user flipped the toggle carries the PRE-flip value; adopting it
-        // here rolled the panel back — and PERSISTED that pre-flip value into
+        // here rolled the panel back -- and PERSISTED that pre-flip value into
         // the per-car profile, so the wrong truth survived the restart. Car
         // truth still wins outside the grace window.
         const on =
@@ -3112,19 +3112,19 @@ export function useControlHub(routeCategory?: string) {
   // claimed it did. Parking is presentation-only: selectMode() sends every
   // token and the car is the authority on what it accepts.
   // The stale "refuse it from here on" wording survived a deliberate removal
-  // of that gate, which is the worst kind of comment — one that describes a
+  // of that gate, which is the worst kind of comment -- one that describes a
   // safety control that isn't there.
   //
   // F-52: a NACK is NOT only about modes. handleCommand() falls through to
   // setModeFromString() for any line it does not handle, so the car answers
   // every unrecognised COMMAND with the same UNKNOWN_MODE error. The 4WD4M
   // (differential drive) implements neither ESTOP, SERVO<n>, TRIM<n> nor
-  // STEER<n> — all four are sent by this screen — so every EMERGENCY STOP
+  // STEER<n> -- all four are sent by this screen -- so every EMERGENCY STOP
   // press (and every trim / steering-limit edit) arrived here and produced a
   // red "ESTOP is not supported by this car" toast on the one control that
   // must never look broken, overwrote the "EMERGENCY STOP" status with
   // "Not supported by car", and parked a phantom `ESTOP` stub. The car did
-  // stop (SPD0 is correct) — which is exactly why it survived every bench
+  // stop (SPD0 is correct) -- which is exactly why it survived every bench
   // round. Only a real MODE token may be parked or reported.
   const handleNack = useCallback(
     (arg: string) => {
@@ -3141,7 +3141,7 @@ export function useControlHub(routeCategory?: string) {
       );
 
       // U-81: roll the DISPLAY back. `selectMode` set the new mode optimistically
-      // the instant it was tapped, and before this the refusal did not undo it —
+      // the instant it was tapped, and before this the refusal did not undo it --
       // so the app showed a mode the car had just rejected and only corrected
       // itself if some later, unrelated `MODE=` frame happened to arrive after
       // MODE_CHANGE_GRACE_MS. F-62: consume the answer. The car said no, so stop
@@ -3322,7 +3322,7 @@ export function useControlHub(routeCategory?: string) {
     if (ws) void wifiService.sendLine(line).catch(() => {});
     return spp || ble || ws;
   }, []);
-  // One generic setter/query pair for the three keys — ON/OFF toggles that
+  // One generic setter/query pair for the three keys -- ON/OFF toggles that
   // persist on the car. Optimistic: the car's reply re-confirms (or corrects)
   // through handleWifiProvisionReply, which also updates the per-car pref.
   const setCarTransportToggle = useCallback(
@@ -3348,8 +3348,8 @@ export function useControlHub(routeCategory?: string) {
       if (!sendSystemLine(`WIFICFG;${which};${on ? "ON" : "OFF"}`)) {
         showConnectionMessage(
           which === "AUTOJOIN"
-            ? `Remembered-router startup ${on ? "enabled" : "disabled"} — connect to the car first.`
-            : `Turn the ${patch.replace(/([A-Z])/g, " $1").trim()} transport ${on ? "on" : "off"} — connect to the car first.`,
+            ? `Remembered-router startup ${on ? "enabled" : "disabled"} -- connect to the car first.`
+            : `Turn the ${patch.replace(/([A-Z])/g, " $1").trim()} transport ${on ? "on" : "off"} -- connect to the car first.`,
           "error",
         );
       }
@@ -3362,7 +3362,7 @@ export function useControlHub(routeCategory?: string) {
   const queryCarTransportToggle = useCallback(
     (which: "WIFI" | "BT" | "AUTOJOIN" | "PAGE") => {
       // U-117: PAGE queries the web-page server state (`WIFICFG;WIFI;PAGE;?`)
-      // — the panel asks for it the moment a link comes up, so the switch
+      // -- the panel asks for it the moment a link comes up, so the switch
       // shows CAR truth instead of an assumption, even on firmware that has
       // not yet put `;PAGE=` on the STATE line.
       sendSystemLine(
@@ -3379,7 +3379,7 @@ export function useControlHub(routeCategory?: string) {
       persistPrefsRef.current?.({ pageOn: on });
       if (!sendSystemLine(`WIFICFG;WIFI;PAGE;${on ? "ON" : "OFF"}`)) {
         showConnectionMessage(
-          `The car's web page ${on ? "on" : "off"} — connect to the car first.`,
+          `The car's web page ${on ? "on" : "off"} -- connect to the car first.`,
           "error",
         );
       }
@@ -3392,7 +3392,7 @@ export function useControlHub(routeCategory?: string) {
   // Both dialects now coexist: the existing screen code keeps calling
   // sendCommand("SPD140") with hand-written wire lines, and this accepts
   // the additive JSON envelope. The envelope is encoded to a line FIRST,
-  // then handed to the SAME sendCommand fan-out above — deliberately, not
+  // then handed to the SAME sendCommand fan-out above -- deliberately, not
   // to linkManager. Going through linkManager would have been shorter but
   // WRONG: sendCommand is where R-4 fleet parity lives (mode-based
   // transport routing + the EVERY_LINK_COMMANDS broadcast set), and
@@ -3468,15 +3468,15 @@ export function useControlHub(routeCategory?: string) {
   //
   // The car answers every router command (`ROUTERS;ADDED` / `USED` /
   // `DELETED` / `CLEARED` / `FULL` / `ERROR;…`). Until now the app parsed
-  // `REPLY=` off the STATE line and threw it away — only `WIFICFG;*` was
-  // handled — so "add a router" was fire-and-forget: a success and a
+  // `REPLY=` off the STATE line and threw it away -- only `WIFICFG;*` was
+  // handled -- so "add a router" was fire-and-forget: a success and a
   // `ROUTERS;FULL` looked identical, and the form cleared itself on a 600 ms
   // timer. That is why the owner could not make adding a router work and
   // could not see why.
   //
   // F-62: an answer must be CONSUMED. `requestRouter` sends the line, arms a
   // timeout, and resolves with the outcome the user is shown. Silence becomes
-  // a VISIBLE failure — never a fake success. Exactly one request is in
+  // a VISIBLE failure -- never a fake success. Exactly one request is in
   // flight at a time, which is what lets a single answer be attributed.
   // -------------------------------------------------------------------
   const routerPendingRef = useRef<{
@@ -3510,7 +3510,7 @@ export function useControlHub(routeCategory?: string) {
   // persisted its optimistic local list, but the ack-consuming path built in
   // U-68 (`requestRouter`/`runSwitchPlan`) only persisted on a `list` answer. So
   // adding or switching a router updated the car and the screen, and nothing was
-  // written to AsyncStorage or to the Supabase `car_profiles` row — the setting
+  // written to AsyncStorage or to the Supabase `car_profiles` row -- the setting
   // was forgotten the moment the app restarted.
   //
   // The list is derived from the car's ANSWER, never from what we hoped would
@@ -3543,7 +3543,7 @@ export function useControlHub(routeCategory?: string) {
       }
 
       // U-81: the derivation itself is `deriveRouters` in ./connection/routerMemory
-      // — the SAME function the tests assert. It used to be inlined here with a
+      // -- the SAME function the tests assert. It used to be inlined here with a
       // transcribed twin in the test file, which let the two disagree (the
       // phantom "STARTED" router). `null` = this answer changes nothing.
       const memory = deriveRouters(savedNetworksRef.current, answer);
@@ -3604,10 +3604,10 @@ export function useControlHub(routeCategory?: string) {
   );
 
   // U-93 (owner: *"deleted button is not working"*): this used to SEND the DEL
-  // line itself and persist an OPTIMISTIC local list — no ack consumed, no
+  // line itself and persist an OPTIMISTIC local list -- no ack consumed, no
   // timeout, no error (F-62), and the caller went through the ack path FIRST,
   // so the car received the same DEL TWICE (the second answering
-  // `ROUTERS;ERROR;Not saved:<ssid>` — a working delete reporting failure).
+  // `ROUTERS;ERROR;Not saved:<ssid>` -- a working delete reporting failure).
   // One command, one answer, one mirror: the ack path (`requestRouter`) is the
   // only sender; the confirmed `DELETED` answer derives the mirror in
   // `consumeRouterAnswer`. This helper now only mirrors a CONFIRMED deletion
@@ -3629,7 +3629,7 @@ export function useControlHub(routeCategory?: string) {
   const routerClearAll = useCallback(() => {
     // A-41 (round-9): wipe EVERY saved router + the stored active pair on the
     // car and remote (ROUTERS;CLEAR over every link, T-62). Optimistic reset
-    // to an empty list — the car's own network (4WD4MCar_WiFi) is virtual;
+    // to an empty list -- the car's own network (4WD4MCar_WiFi) is virtual;
     // the car's next `networks` echo re-appends it as the leading, protected
     // entry (T-66). Never touches the car's own AP.
     sendCommand(buildRouterCommand("CLEAR", ""));
@@ -3640,7 +3640,7 @@ export function useControlHub(routeCategory?: string) {
 
   // Auto-dial: when the car announces its new router IP (STATE;IP=<ip>) after
   // a smart-link USE, pre-fill the WS URL toward the router so the user only
-  // joins that WiFi and taps Connect — no more reading the IP off a 0.96″ OLED.
+  // joins that WiFi and taps Connect -- no more reading the IP off a 0.96″ OLED.
   const telemetryIpRef = useRef<string | null>(null);
   useEffect(() => {
     const ip = telemetry.ip?.trim();
@@ -3670,7 +3670,7 @@ export function useControlHub(routeCategory?: string) {
         : `ws://${ip}`;
     setWifiUrl(newUrl);
     showConnectionMessage(
-      `Car is on router at ${ip} — join that network and tap Connect.`,
+      `Car is on router at ${ip} -- join that network and tap Connect.`,
       "success",
     );
   }, [
@@ -3725,7 +3725,7 @@ export function useControlHub(routeCategory?: string) {
   // persists (the .ino TOP_SPEED branch).
   //
   // Owner round 2026-09-29 ("speed is malicious"): the slider is LINEAR
-  // 100..255 — exactly the window the car accepts (Config.h MIN/MAX speed).
+  // 100..255 -- exactly the window the car accepts (Config.h MIN/MAX speed).
   // The number shown IS the number sent as SPD<n>; nothing re-scales,
   // re-offsets or re-bases it. The old "input is 0..255" comment was wrong
   // (the strip has always been bounded 100..255); the real mid-drive number
@@ -3777,7 +3777,7 @@ export function useControlHub(routeCategory?: string) {
   );
 
   // R-20 fixed throttle (owner: "speed fixed, not gradually increasing"): the
-  // joystick/d-pad signals DIRECTION only — the magnitude sent is ALWAYS the
+  // joystick/d-pad signals DIRECTION only -- the magnitude sent is ALWAYS the
   // speed setting (quantized 100..255). The car clamps it into MIN..MAX and
   // holds that exact PWM while the stick is deflected.
   const handleStickDrive = useCallback(
@@ -3792,7 +3792,7 @@ export function useControlHub(routeCategory?: string) {
     [sendThrottled, speed],
   );
 
-  // R-20: steering travel LIMIT edits — clamp to the car's 10..90 range,
+  // R-20: steering travel LIMIT edits -- clamp to the car's 10..90 range,
   // send STEER<n> IMMEDIATELY (car persists + echoes STATE ;STEER=, so the
   // hand-held remote mirrors the same value), and persist locally. Same
   // pattern as adjustTrim (TRIM<n>).
@@ -3864,15 +3864,15 @@ export function useControlHub(routeCategory?: string) {
   );
 
   const cycleMode = useCallback(() => {
-    // Remote fleet cycle order — always advances and wraps through
+    // Remote fleet cycle order -- always advances and wraps through
     // ALL 9 firmware modes per REMOTE_MODE_ORDER. Planned/CS modes stay
     // cyclable per owner ruling R-10 (the car renders its own planned-mode
-    // frame) — so we do NOT pre-filter the pool by availability. The ONE
+    // frame) -- so we do NOT pre-filter the pool by availability. The ONE
     // exception is U-113 P1: a token the paired car declared GONE in its
-    // CAPS table (absent from the car's own registry — ESP_SER/ESP_CLI on
+    // CAPS table (absent from the car's own registry -- ESP_SER/ESP_CLI on
     // the 4WD4M since U-79) is SKIPPED. Sending one is guaranteed to come
     // back as NACK;E=UNKNOWN_MODE, and handleNack rolls the optimistic pick
-    // straight back to car truth — which is exactly why the rotate button
+    // straight back to car truth -- which is exactly why the rotate button
     // looked dead on the owner's car: 4WD4M → ESP_SER → NACK → 4WD4M,
     // forever. With no CAPS table yet (older cars) every token resolves to
     // the fleet fallback and the predicate is uniformly false, so the
@@ -3931,12 +3931,12 @@ export function useControlHub(routeCategory?: string) {
     [persistPrefs],
   );
 
-  // U-120 Phase C (owner item 8): the dialog's Reconnect — the ONLY
-  // reconnect path now — routes through the METHOD that dropped: the
+  // U-120 Phase C (owner item 8): the dialog's Reconnect -- the ONLY
+  // reconnect path now -- routes through the METHOD that dropped: the
   // Bluetooth method retries the remembered device once (handleSppsRetry),
   // the Wi-Fi method re-dials the last address through handleWifiConnect,
   // whose own rescue re-FINDS the car when the address died with the
-  // network. Nothing retries unless this runs — the user said yes.
+  // network. Nothing retries unless this runs -- the user said yes.
   const handleReconnectConfirm = useCallback((): Promise<unknown> => {
     setReconnectDue(false);
     setCarRestartNotice(null);
@@ -3946,14 +3946,14 @@ export function useControlHub(routeCategory?: string) {
   }, [reconnectMethod, handleWifiConnect, handleSppsRetry]);
 
   // The user SAID NO. Dismiss the dialog WITHOUT tearing the remembered
-  // device down — the user may just want to keep browsing; a fresh connect
+  // device down -- the user may just want to keep browsing; a fresh connect
   // from the device list must stay possible. `manualCloseRef` marks the link
   // as user-closed so no background sweep reopens it (U-120: nothing
   // reconnects without an explicit yes).
   const handleReconnectPromptCancel = useCallback(() => {
     setReconnectDue(false);
     // U-118: the restart CAUSE may be what raised the card now (there is no
-    // restart card anymore), so cancelling must clear it too — otherwise a
+    // restart card anymore), so cancelling must clear it too -- otherwise a
     // restart-raised prompt could never be dismissed (F-85: when the cause
     // clears, so does the prompt).
     setCarRestartNotice(null);
@@ -3963,7 +3963,7 @@ export function useControlHub(routeCategory?: string) {
   }, []);
 
   /**
-   * Reset car data — sends FACTORY;RESET to the car and wipes all car-related
+   * Reset car data -- sends FACTORY;RESET to the car and wipes all car-related
    * local storage (device registry, car profile cache, active transport, crash
    * queue). The DB migration (Phase 7c) handles the cloud-side wipe for this
    * car + owner. Called from the Remote screen settings panel.
@@ -3977,28 +3977,26 @@ export function useControlHub(routeCategory?: string) {
       // own FACTORY;CLEARED reply. A successful socket write is not proof that
       // the car wiped anything, so neither the cloud row nor local data may be
       // deleted until the car confirms.
-      const targets: Array<{ label: string; send: () => Promise<void> }> = [];
-      if (connected) {
-        targets.push({
+      // Attempt EVERY transport unconditionally (2026-12-12 device test: the
+      // hub connected/wifiConnected flags were stale while a transport socket
+      // was actually alive, so resetCarData sent nothing at all -- the car log
+      // had zero FACTORY lines after a Reset-car tap). Each service's sendLine
+      // throws when its socket is closed; the loop below collects that as an
+      // honest per-transport failure and only delivered === 0 is fatal.
+      const targets: Array<{ label: string; send: () => Promise<void> }> = [
+        {
           label: "Bluetooth",
           send: () => sppService.sendLine(FACTORY_RESET_LINE),
-        });
-      }
-      if (wifiConnected) {
-        targets.push({
+        },
+        {
           label: "Wi-Fi",
           send: () => wifiService.sendLine(FACTORY_RESET_LINE),
-        });
-      }
-      if (bleService.isConnected) {
-        targets.push({
+        },
+        {
           label: "Bluetooth LE",
           send: () => bleService.sendLine(FACTORY_RESET_LINE),
-        });
-      }
-      if (targets.length === 0) {
-        return { ok: false, error: "Connect to the car before resetting it." };
-      }
+        },
+      ];
 
       const ack = createFactoryResetAck();
       factoryResetAckRef.current = ack;
@@ -4049,7 +4047,7 @@ export function useControlHub(routeCategory?: string) {
       //
       // T7 (reset-car round): the per-device prefs index MUST be read before
       // the removal pass below. It used to be read afterwards, when
-      // `genum.device.index` was already gone — so the read returned null, the
+      // `genum.device.index` was already gone -- so the read returned null, the
       // per-device rows (`genum.device.*`) were never removed, and the next
       // boot restored the very holding values the reset was meant to clear.
       let deviceKeys: string[] = [];
@@ -4120,7 +4118,7 @@ export function useControlHub(routeCategory?: string) {
   // car has stopped answering is NOT control. `carSilent` is the U-121 Phase D
   // detector (~8 s without a STATE frame on a live link); leaving the deck
   // enabled under it meant every press vanished into a dead car with no
-  // feedback — the stall the owner reported. The banner already names it; this
+  // feedback -- the stall the owner reported. The banner already names it; this
   // makes the deck agree with the banner.
   const canControl = (connected || wifiConnected) && !carSilent;
   const isDrone = activeCategory === "drones";
@@ -4128,7 +4126,7 @@ export function useControlHub(routeCategory?: string) {
   const is2wd1mActive = activeMode.controls.includes("drive-2wd1m");
 
   // ---------------------------------------------------------------------
-  // P7 (owner item D, 2026-10-17): the per-car LOG VIEWER feed — the app
+  // P7 (owner item D, 2026-10-17): the per-car LOG VIEWER feed -- the app
   // half of the car's bounded event ring (P6: LOG? / LOG;GET;<n> /
   // LOG;CLEAR). The ring's answers ride REPLY= on STATE; this block is the
   // only consumer of LOG-shaped replies, so one car's log stays one car's
@@ -4160,7 +4158,7 @@ export function useControlHub(routeCategory?: string) {
     const acc = carLogFetchRef.current;
     if (!acc) {
       // A window the viewer did not ask for (a P6-era terminal session, or
-      // another REPLY= racing): still honest data — adopt it as the newest
+      // another REPLY= racing): still honest data -- adopt it as the newest
       // window without chaining.
       setCarLogEvents(parsed.events);
       setCarLogTotal(parsed.total);
@@ -4219,7 +4217,7 @@ export function useControlHub(routeCategory?: string) {
   }, [sendCommand]);
 
   // Restore the per-car cached view when the profile changes (F-90: never
-  // another car's history). Marked restored — the fetch stamps it fresh.
+  // another car's history). Marked restored -- the fetch stamps it fresh.
   useEffect(() => {
     const key = carLogCacheKey(profileKeyRef.current);
     if (!key) return;
@@ -4248,12 +4246,12 @@ export function useControlHub(routeCategory?: string) {
   // change the phone's network if the two networks doesn match."
   //
   // The comparison lives HERE, not in the panel: this hook is the only place
-  // BOTH networks are known — the phone's SSID (the NetInfo watcher, refreshed
+  // BOTH networks are known -- the phone's SSID (the NetInfo watcher, refreshed
   // on every network change) and the car's (its live STATE report, then its
-  // configured SSID, then the owner's own answer — the same precedence the
+  // configured SSID, then the owner's own answer -- the same precedence the
   // Car-network card shows). It also keeps the single-copy rule intact: the
   // panel never renders the PHONE's network (that fact has exactly one home,
-  // the Remote's first bar) — it only says whether the two agree, and names
+  // the Remote's first bar) -- it only says whether the two agree, and names
   // the CAR's network when they do not.
   const matchPhone = (phoneSsid ?? "").trim().toLowerCase();
   const matchCar = (telemetry.ssid ?? carSsid ?? carSsidAnswer ?? "")
@@ -4270,7 +4268,7 @@ export function useControlHub(routeCategory?: string) {
     // connection
     sppDevices,
     connected,
-    // U-113 P2: per-method link truth — BT chip shows only while a BT
+    // U-113 P2: per-method link truth -- BT chip shows only while a BT
     // transport is really up (Wi-Fi truth is `wifiConnected` below).
     btLinked,
     deviceName,
@@ -4300,7 +4298,7 @@ export function useControlHub(routeCategory?: string) {
     phoneSsid,
     phoneNetworkLabel,
     // U-124 ⑨: does this phone sit on the network the CAR is on? Derived
-    // above from both SSIDs — the panel consumes the VERDICT only, never the
+    // above from both SSIDs -- the panel consumes the VERDICT only, never the
     // phone's own name.
     carNetMatch,
     // U-121 Phase D: the linked car has stopped answering (may be frozen).
@@ -4314,7 +4312,7 @@ export function useControlHub(routeCategory?: string) {
     handleSppsRetry,
     handleWifiConnect,
     handleWifiDisconnect,
-    // U-113 P2: per-method disconnects — BT-only and Wi-Fi-only. The full
+    // U-113 P2: per-method disconnects -- BT-only and Wi-Fi-only. The full
     // `handleDisconnect` (both links down) stays for surfaces that mean it.
     handleBtDisconnect,
     handleDisconnect,
@@ -4326,7 +4324,7 @@ export function useControlHub(routeCategory?: string) {
     setWifiPassword,
     wifiProvisioning,
     handleWifiProvision,
-    // U-105 (1.3.5): the car's three transport toggles — Wi-Fi / Bluetooth /
+    // U-105 (1.3.5): the car's three transport toggles -- Wi-Fi / Bluetooth /
     // boot auto-join. Both transports stay live together when enabled; never
     // both OFF (car-clamped + UI-disabled). `null` = not yet read.
     wifiEnabled,
@@ -4354,10 +4352,10 @@ export function useControlHub(routeCategory?: string) {
     consumeRouterAnswer,
     // Reset car data (Phase 7b)
     resetCarData,
-    // P7 (owner item D): the per-car log viewer's feed — the car's bounded
+    // P7 (owner item D): the per-car log viewer's feed -- the car's bounded
     // event ring parsed and cached, plus the live commands. `carLogFetchedAt`
     // says WHEN the viewer knows what it knows (a cached/offline view is
-    // labelled, never silently mixed with a live one — F-85/F-86 shape).
+    // labelled, never silently mixed with a live one -- F-85/F-86 shape).
     carLogEvents,
     carLogTotal,
     carLogFetchedAt,
@@ -4366,14 +4364,14 @@ export function useControlHub(routeCategory?: string) {
     // U-74: the last router lease the car reported, so the Control Panel can offer
     // a one-tap reconnect after the hotspot link drops.
     lastRouterIp,
-    // U-80: the car switched networks — "join <ssid> on this phone" prompt
+    // U-80: the car switched networks -- "join <ssid> on this phone" prompt
     // (simple, immediate, on any surface; auto-expires).
     routerSwitchNotice,
     dismissRouterSwitchNotice,
     // D3 (U-68): the car's own antenna scan result, so the Control Panel can
     // offer a real nearby-network list. `null` until the car answers.
     carScan,
-    // U-120 Phase C: the ONE reconnect dialog's actions — confirm routes
+    // U-120 Phase C: the ONE reconnect dialog's actions -- confirm routes
     // the retry through the method that dropped, cancel dismisses and marks
     // the link user-closed.
     handleReconnectConfirm,
@@ -4407,7 +4405,7 @@ export function useControlHub(routeCategory?: string) {
     adjustTrim,
     handleEStop,
     sendCommand,
-    // Connection-Manager Phase B — flag-gated JSON envelope intake. Shipped
+    // Connection-Manager Phase B -- flag-gated JSON envelope intake. Shipped
     // OFF (F-41); no screen calls it yet. Exposed so the 4WD4M testbed
     // acceptance round can exercise it without touching the UI.
     sendEnvelopeCommand,
@@ -4450,7 +4448,7 @@ export function useControlHub(routeCategory?: string) {
     useJoystick,
     setUseJoystick,
     // U-116: webpage view power. Distinct from the Wi-Fi/BT transport
-    // toggles — mutes the car's web page server (:80) while keeping the
+    // toggles -- mutes the car's web page server (:80) while keeping the
     // transport layer and BT up. Persisted to car NVS `page_off` so a
     // power restart keeps the choice; the app's device prefs also keep
     // this screen's copy in sync.
@@ -4467,11 +4465,11 @@ export function useControlHub(routeCategory?: string) {
     carUniqueId: carFwIdRef.current,
     autoJoinRouter,
     setAutoJoinRouter,
-    // P8 (owner item E / F-91): the user's own "Car network" answer —
+    // P8 (owner item E / F-91): the user's own "Car network" answer --
     // persisted per car, probed FIRST by discovery.
     carNetworkHint,
     setCarNetworkHint,
-    // U-121 B2 (owner 2026-10-24): the SSID half of the same card — the
+    // U-121 B2 (owner 2026-10-24): the SSID half of the same card -- the
     // Wi-Fi network the car is at, auto-filled from car truth, owner-editable.
     carSsidAnswer,
     setCarSsidAnswer,
