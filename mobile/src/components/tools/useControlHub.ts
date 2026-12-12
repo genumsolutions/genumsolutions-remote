@@ -510,6 +510,12 @@ export function useControlHub(routeCategory?: string) {
   // pipeline so its change-guard reads the CURRENT speed, not a stale closure.
   const speedRef = useRef(speed);
   speedRef.current = speed;
+  // Slider-edit stamp (2026-12-12 device test: the strip jumped while being
+  // dragged). While the user has touched the slider within this window the
+  // car's steady STATE echo must NOT overwrite the preview - see the speed
+  // mirror below. 3 s comfortably covers a drag + commit; a genuine external
+  // change (car button, other phone) still lands after it.
+  const lastSpeedEditAtRef = useRef(0);
   const setDriveStatusOnce = useCallback((s: string) => {
     if (driveStatusRef.current === s) return;
     driveStatusRef.current = s;
@@ -1649,8 +1655,11 @@ export function useControlHub(routeCategory?: string) {
         const mag = Math.abs(t.speed);
         if (mag > 0) {
           const confirmed = isAllowedDriveStatus(t.status) || t.mode != null;
-          const inWindow = mag >= SPEED_MIN && mag <= SPEED_MAX;
-          if (confirmed || inWindow) {
+          // 2026-12-12: the old `|| inWindow` made EVERY steady echo adoptable
+          // and overwrote in-flight slider edits (the jumps). Adopt only on a
+          // state-changing frame, and never within 3 s of the user's own edit.
+          const editingSoon = Date.now() - lastSpeedEditAtRef.current < 3000;
+          if (confirmed && !editingSoon) {
             const next = quantizeSpeedToStep(
               Math.max(SPEED_MIN, Math.min(SPEED_MAX, mag)),
             );
@@ -3731,6 +3740,7 @@ export function useControlHub(routeCategory?: string) {
   // (the strip has always been bounded 100..255); the real mid-drive number
   // jumps came from the telemetry echo overwriting this state, fixed above.
   const handleSpeed = useCallback((value: number) => {
+    lastSpeedEditAtRef.current = Date.now();
     const q = quantizeSpeedToStep(
       Math.max(SPEED_MIN, Math.min(SPEED_MAX, Math.round(value))),
     );
@@ -3739,12 +3749,16 @@ export function useControlHub(routeCategory?: string) {
 
   const commitSpeed = useCallback(() => {
     setSpeed((s) => {
-      sendThrottled("spd", `SPD${Math.round(s)}`);
+      // Direct send, NOT sendThrottled: a one-shot commit must never be
+      // silently dropped by the 30 ms drive throttle if it lands right
+      // after a drive frame (2026-12-12 device test: display != sent).
+      sendCommand(`SPD${Math.round(s)}`);
+      lastDriveCmdAtRef.current["spd"] = Date.now();
       setDriveStatusOnce(`Speed:${Math.round(s)}`);
       persistPrefsRef.current?.({ speed: s });
       return s;
     });
-  }, [sendThrottled]);
+  }, [sendCommand, setDriveStatusOnce]);
 
   const handleServo = useCallback(
     (value: number) => {
