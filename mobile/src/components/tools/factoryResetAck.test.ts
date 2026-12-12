@@ -100,8 +100,14 @@ describe("resetCarData — wait for the car before deleting", () => {
     expect(localAt).toBeGreaterThan(waitAt);
   });
 
-  it("refuses to pretend a reset happened without a live link or an ack", () => {
-    expect(region).toContain("Connect to the car before resetting it.");
+  it("refuses to pretend a reset happened when nothing was sent or unconfirmed", () => {
+    // 2026-12-12: the old `connected && wifiConnected` pre-check was retired -
+    // both flags were stale while a socket was alive, so Reset car sent
+    // nothing. Targets are now attempted unconditionally; a closed socket
+    // throws per-transport, and only delivered === 0 is fatal. The
+    // FACTORY;CLEARED ack gate below is unchanged.
+    expect(region).toContain("if (delivered === 0) {");
+    expect(region).toContain("Could not send the reset command to the car");
     expect(region).toContain("The car did not confirm the reset.");
     expect(region).toContain("if (!confirmed) {");
     // No success may be returned before the acknowledgement resolves.
