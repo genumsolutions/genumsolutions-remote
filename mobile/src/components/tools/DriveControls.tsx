@@ -43,7 +43,7 @@ const DEFAULT_LIMITS: SafetyLimits = {
   maxSpeed: 255,
   maxSignedDrive: 255,
   servoCenter: 90,
-  maxSteerDeviation: 90,
+  maxSteerDeviation: 60,   // 2026-12-13: the car's STEER ceiling (was 90)
   maxTrim: 90,
 };
 
