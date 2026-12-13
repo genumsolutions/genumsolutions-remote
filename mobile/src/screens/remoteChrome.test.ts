@@ -421,10 +421,11 @@ describe("U-123 — the type scale, the settings rhythm, the honest chip", () =>
       "justify-between gap-2 border-b border-line pb-1.5",
     );
     // The settings panel shows its indicator (danger zone below the fold on
-    // short screens must stay discoverable); the Connectivity pane keeps
-    // its own hidden indicator — one of each, no more.
-    expect(count(screen, "showsVerticalScrollIndicator={true}")).toBe(1);
-    expect(count(screen, "showsVerticalScrollIndicator={false}")).toBe(1);
+    // short screens must stay discoverable); the Connectivity pane shows
+    // its indicator too (2026-12-14 redesign: its one page scroll must
+    // advertise itself, or the owner cannot see that it scrolls).
+    expect(count(screen, "showsVerticalScrollIndicator={true}")).toBe(2);
+    expect(count(screen, "showsVerticalScrollIndicator={false}")).toBe(0);
   });
 
   it("does not render the stale network chip or reserve its width", () => {
