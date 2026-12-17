@@ -311,7 +311,9 @@ export function CarProfileCard({
             icon="activity"
             label="Speed"
             value={
-              savedPrefs?.speed != null ? `${savedPrefs.speed} / 255` : "—"
+              savedPrefs?.speed != null
+                ? `${savedPrefs.speed} / ${savedPrefs.maxSpeedCap ?? 255}`
+                : "—"
             }
           />
           {(savedPrefs?.steerLimit != null && savedPrefs.steerLimit !== 90) ||
