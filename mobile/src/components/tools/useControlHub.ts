@@ -623,6 +623,7 @@ export function useControlHub(routeCategory?: string) {
   // per car. Defaults keep the old full range (no hidden restriction).
   const [maxSpeedCap, setMaxSpeedCapState] = useState(SPEED_MAX);
   const [maxSteerCap, setMaxSteerCapState] = useState(STEER_LIMIT_MAX);
+  const [rampEnabled, setRampEnabledState] = useState(true);
   const safetyLimits = React.useMemo(
     () => ({
       ...DEFAULT_SAFETY_LIMITS,
@@ -1028,6 +1029,8 @@ export function useControlHub(routeCategory?: string) {
             setMaxSpeedCapState(
               Math.max(SPEED_MIN, Math.min(SPEED_MAX, resolved.maxSpeedCap)),
             );
+          if (typeof resolved.rampEnabled === "boolean")
+            setRampEnabledState(resolved.rampEnabled);
           // Max steering cap removed from UI (steering travel limit = steerLimit).
           // Keep the beginner cap at the car's full ceiling so stale saved
           // values never clamp steering below the chosen travel limit.
@@ -1149,6 +1152,7 @@ export function useControlHub(routeCategory?: string) {
         servo: 90,
         steerLimit: STEER_LIMIT_DEFAULT,
         trim: 0,
+        rampEnabled: true,
         useJoystick: false,
         fullscreen: false,
         joystickLayout: "dual",
@@ -1287,6 +1291,8 @@ export function useControlHub(routeCategory?: string) {
         // Beginner caps on top speed and steering travel (saved per car).
         maxSpeedCap,
         maxSteerCap,
+        // Ramp speed toggle (saved per car).
+        rampEnabled,
         // Most recently selected transport for command routing during a
         // connection transition.
         wirelessMethod,
@@ -4166,6 +4172,14 @@ export function useControlHub(routeCategory?: string) {
     },
     [steerLimit, sendCommand],
   );
+  const setRampEnabled = useCallback(
+    (value: boolean) => {
+      setRampEnabledState(value);
+      persistPrefsRef.current?.({ rampEnabled: value });
+      sendCommand(value ? "RAMP;ON" : "RAMP;OFF");
+    },
+    [sendCommand],
+  );
 
   // App "Restart car" button: warn all links, stop the drive, send RESTART
   // (ack RESTART;OK on STATE), and let the standard reconnect prompt handle
@@ -4672,8 +4686,10 @@ export function useControlHub(routeCategory?: string) {
     restartCar,
     maxSpeedCap,
     maxSteerCap,
+    rampEnabled,
     setMaxSpeedCap,
     setMaxSteerCap,
+    setRampEnabled,
     setWifiUrl,
     handleScan,
     forgetBluetoothDevice,
