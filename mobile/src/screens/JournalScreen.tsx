@@ -4,7 +4,7 @@
 // so both clients always show the same latest posts, with the bundled
 // posts as an offline fallback.
 // =====================================================================
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -14,7 +14,6 @@ import {
   View,
   Pressable,
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LOCAL_JOURNAL_POSTS, type JournalPost } from "../config/journal";

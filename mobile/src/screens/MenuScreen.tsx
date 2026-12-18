@@ -5,7 +5,7 @@
 // and the legal documents every install needs. (Journal + Learning now live
 // in this app too.)
 // =====================================================================
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Linking,
   ScrollView,

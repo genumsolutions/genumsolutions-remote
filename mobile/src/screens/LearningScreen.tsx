@@ -7,7 +7,6 @@
 // (learning.ts) with the website's programs-data as the source of truth;
 // the authoritative lists live in Supabase and can override later.
 // =====================================================================
-import React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useAccentColor } from "../theme/accent";

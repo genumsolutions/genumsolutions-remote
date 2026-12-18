@@ -8,7 +8,6 @@
 //     └─ RemoteControl, DeviceSetup, DeviceConnection, UserPreferences,
 //        OpenTools, Contact, About, Legal, Account, Admin, Update
 // =====================================================================
-import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { AdminScreen } from "../screens/AdminScreen";

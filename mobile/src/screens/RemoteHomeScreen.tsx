@@ -9,7 +9,6 @@
 // controls and telemetry live in ToolsScreen / RemoteControlScreen, so this
 // page stays fast and never competes with a live link.
 // =====================================================================
-import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";

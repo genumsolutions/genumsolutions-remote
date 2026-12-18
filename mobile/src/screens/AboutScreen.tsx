@@ -6,7 +6,7 @@
 // This screen carries the company identity, the installed version, the
 // control-app scope, and the same legal/support links as the other apps.
 // =====================================================================
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Linking,
   Pressable,

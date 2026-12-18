@@ -10,14 +10,12 @@
 // the Shop and Pro apps show. (It used to open a bare modal, which is why a
 // project did not read like a product on Remote.)
 // =====================================================================
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
   Pressable,
-  RefreshControl,
-  ScrollView,
   Text,
   TextInput,
   View,
