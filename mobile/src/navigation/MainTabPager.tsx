@@ -48,14 +48,11 @@ import { useAccentColor } from "../theme/accent";
 // time, keep the pager import off web so web preview/x-base can mount and
 // render. Native builds still use the real pager via the dynamic import below.
 let PagerView: React.ComponentType<any> | null = null;
-let PagerViewOnPageSelectedEvent: any = null;
 
 if (Platform.OS !== "web") {
   const RNVWPager = require("react-native-pager-view");
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   PagerView = RNVWPager.default;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  PagerViewOnPageSelectedEvent = RNVWPager.PagerViewOnPageSelectedEvent;
 }
 
 type TabKey = keyof MainTabParamList;

@@ -147,7 +147,6 @@ type Message = { tone: "error" | "ok" | "info"; text: string };
  * page keeps its shape whatever the phone finds nearby, and the list scrolls
  * inside itself.
  */
-const DEVICE_LIST_MAX_HEIGHT = 200;
 
 // M1 (owner 2026-10-13): the Connectivity list and the Remote must never show
 // a raw Bluetooth MAC address — that belongs on a profile/control surface, not
@@ -269,8 +268,6 @@ export function ConnectionSection({
     // included (the Remote chrome chip hides for the same reason).
     carPageServing,
     wifiEnabled,
-    linkVerified,
-    error: hubError,
     handleScan,
     handleConnect,
     handleWifiConnect,
@@ -1363,7 +1360,6 @@ function TargetBody({
   sppSupported,
   sppStatus,
   onScanBluetooth,
-  onConnectBluetooth,
   onConnectWifi,
   targetInfo,
 }: {

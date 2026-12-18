@@ -920,7 +920,7 @@ export function DriveControls({
   isDrone,
   activeMode,
   speed,
-  servo,
+  servo: _servo,
   pidKp,
   pidKi,
   pidKd,

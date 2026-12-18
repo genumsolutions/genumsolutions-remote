@@ -45,10 +45,6 @@ import {
   type KnownDevice,
 } from "../services/deviceProfileRegistryService";
 import { feedbackTap } from "../services/hapticsService";
-import {
-  fetchUserCrashReports,
-  type UserCrashReport,
-} from "../services/crashReportService";
 import { useAccentColor } from "../theme/accent";
 
 type DraftPair = { key: string; value: string };
