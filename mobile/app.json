@@ -3,7 +3,7 @@
     "name": "GENUM Solutions Remote",
     "slug": "genum-solutions-remote",
     "scheme": "genumsolutionsremote",
-    "version": "6.0.8",
+    "version": "6.0.9",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.genumsolutions.remote",
-      "versionCode": 139,
+      "versionCode": 140,
       "permissions": [
         "BLUETOOTH_SCAN",
         "BLUETOOTH_CONNECT",
