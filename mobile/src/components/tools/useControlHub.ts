@@ -2655,7 +2655,7 @@ export function useControlHub(routeCategory?: string) {
         // same native flow without a rethrow.
         setConnecting(false);
         setConnectingAddress(null);
-        setSppDevices([]);
+        // Keep the found-device list: a failed connect must not force a new scan.
         setError(reason);
         if (mountedRef.current) showConnectionMessage(reason, "error");
         return { ok: false, reason };
@@ -3560,7 +3560,8 @@ export function useControlHub(routeCategory?: string) {
     setConnected(false);
     setWifiConnected(false);
     setDeviceName("");
-    setSppDevices([]);
+    // Keep the found-device list across disconnects so Find my car is not
+    // needed again and again. A new scan still refreshes it.
     setDriveStatusOnce("Stop");
     setDriveDirOnce("S");
     setNavActive(false);
