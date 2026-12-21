@@ -2664,28 +2664,17 @@ export function useControlHub(routeCategory?: string) {
         !mountedRef.current || connectAttemptRef.current !== attemptId;
       setConnectingAddress(device.address);
       setError(null);
-      const switchingFromWifi =
-        wifiService.isConnected || wifiService.isConnecting;
-      manualCloseRef.current = switchingFromWifi;
+      // Dual-link: connecting Bluetooth does NOT tear down a live Wi-Fi link.
+      // Both transports stay up together (firmware 1.0.6 keeps both radios up).
+      manualCloseRef.current = false;
       try {
-        if (switchingFromWifi) {
-          await closeWifiForHandoff();
-          setWifiConnected(false);
-          if (!sppService.isConnected && !bleService.isConnected) {
-            setConnected(false);
-            setLinkVerified(false);
-            setDeviceName("");
-          }
-        }
-        await waitForTransportHandoff();
-        manualCloseRef.current = false;
         if (cancelled()) {
           setConnecting(false);
           setConnectingAddress(null);
           return { ok: false, reason: "Cancelled." };
         }
         let lastBtError: unknown = null;
-        const btAttempts = switchingFromWifi ? BT_HANDOFF_ATTEMPTS : 1;
+        const btAttempts = 1;
         for (let attempt = 0; attempt < btAttempts; attempt++) {
           if (cancelled()) break;
           try {
@@ -2903,27 +2892,17 @@ export function useControlHub(routeCategory?: string) {
       const dialUrls: string[] = [];
       if (apUrl) dialUrls.push(apUrl);
       if (!dialUrls.includes(rememberedUrl)) dialUrls.push(rememberedUrl);
-      const switchingFromBluetooth =
-        sppService.isConnected ||
-        sppService.isConnecting ||
-        bleService.isConnected;
-      manualCloseRef.current = switchingFromBluetooth;
+      // Dual-link: connecting Wi-Fi does NOT tear down a live Bluetooth link.
+      // Both transports stay up together (firmware 1.0.6 keeps both radios up).
+      manualCloseRef.current = false;
       setWirelessMethod("wifi");
       setConnecting(true);
-      setLinkVerified(sppService.isConnected || bleService.isConnected);
+      setLinkVerified(sppService.isConnected || bleService.isConnected || wifiService.isConnected);
       // Deliver over the ONE shared socket every hub reads -- the SAME
       // WebSocket the website page (http://192.168.245.1) uses for drive.
       // R1: connect() only proves the socket opened, so wait for the car to
       // actually answer before claiming a working link.
       try {
-        if (switchingFromBluetooth) {
-          await closeBluetoothForHandoff();
-          setBtLinked(false);
-          setConnected(false);
-          setDeviceName("");
-          setLinkVerified(false);
-        }
-        await waitForTransportHandoff();
         if (cancelled()) {
           setConnecting(false);
           return { ok: false, reason: "Cancelled." };
@@ -4608,6 +4587,37 @@ export function useControlHub(routeCategory?: string) {
     }
   }, [connected, wifiConnected, profileKey]);
 
+  /**
+   * Factory reset of the APP (owner P4): wipes every locally stored preference,
+   * saved car, saved router, cache and log ring on this phone. Accounts (Supabase
+   * auth session) are kept. Sends nothing to the car; for car-side wipe use
+   * resetCarData().
+   */
+  const factoryResetApp = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const keys = await AsyncStorage.getAllKeys();
+      const toRemove = keys.filter((k) => /genum/i.test(k));
+      if (toRemove.length > 0) {
+        await AsyncStorage.multiRemove(toRemove);
+      }
+      setSavedPrefs(null);
+      setCarStubMap({});
+      setCarAvailMap({});
+      setCarNetworks([]);
+      setCarNetworkHint(null);
+      setSppDevices(() => []);
+      sppDevicesRef.current = [];
+      setCarLogEvents([]);
+      setCarLogTotal(0);
+      setCarLogFetchedAt(null);
+      setError(null);
+      showConnectionMessage("App data cleared.", "success");
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : "Reset failed" };
+    }
+  }, [showConnectionMessage]);
+
   useEffect(() => {
     if (!connected && !wifiConnected && !bleService.isConnected) return;
     void flushPendingCarProfileDeletes();
@@ -4866,6 +4876,7 @@ export function useControlHub(routeCategory?: string) {
     consumeRouterAnswer,
     // Reset car data (Phase 7b)
     resetCarData,
+    factoryResetApp,
     // P7 (owner item D): the per-car log viewer's feed -- the car's bounded
     // event ring parsed and cached, plus the live commands. `carLogFetchedAt`
     // says WHEN the viewer knows what it knows (a cached/offline view is
