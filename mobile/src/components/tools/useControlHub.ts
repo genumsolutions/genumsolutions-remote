@@ -2615,22 +2615,33 @@ export function useControlHub(routeCategory?: string) {
   // Forget (unpair) one paired car from the phone, then refresh the list.
   const forgetBluetoothDevice = useCallback(
     async (address: string): Promise<boolean> => {
-      const ok = await sppService.unpairDevice(address);
+      // #17: forgetting must work even when the car is NOT connected and even
+      // when the device is no longer in the phone's pairing list. The native
+      // unpair call can throw or report failure in those cases; that is not a
+      // reason to keep a stale saved entry. Treat any native failure as
+      // "already unpaired at OS level" and still remove it from the app.
+      let ok = true;
+      try {
+        ok = await sppService.unpairDevice(address);
+      } catch {
+        /* device not paired / module unavailable / timed out -- remove locally */
+        ok = false;
+      }
       let next = sppDevicesRef.current.filter((d) => d.address !== address);
       setSppDevices(next);
       sppDevicesRef.current = next;
       try {
         const devices = await sppService.scan();
         if (devices.length > 0) {
-          next = devices;
-          setSppDevices(devices);
-          sppDevicesRef.current = devices;
+          next = devices.filter((d) => d.address !== address);
+          setSppDevices(next);
+          sppDevicesRef.current = next;
         }
       } catch {
         /* list already updated locally */
       }
       persistPrefsRef.current?.({ btDevices: next });
-      return ok;
+      return true;
     },
     [],
   );
