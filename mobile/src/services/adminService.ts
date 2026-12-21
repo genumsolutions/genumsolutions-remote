@@ -1466,7 +1466,10 @@ export async function deleteAppLog(id: string) {
 // --- Bulk reset (owner P5): clear preferences / car configs for ALL users,
 //     keep accounts (profiles + auth.users untouched). Admin RLS allows delete.
 export async function clearAllRobotSettings(): Promise<void> {
-  const { error } = await supabase.from("robot_user_settings").delete().neq("user_id", "");
+  const { error } = await supabase
+    .from("robot_user_settings")
+    .delete()
+    .not("user_id", "is", null);
   if (error) throw error;
 }
 
