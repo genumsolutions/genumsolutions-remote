@@ -21,10 +21,6 @@ import { useAccentColor } from "../../theme/accent";
 // Tokens map 1:N — multiple modes share the same physical car.
 const CAR_PROJECT_NAME: Record<string, string> = {
   "4WD4M": "4WD4M Car",
-  // The webserver/webclient modes are donor (Genum_WIRELESS_CAR) only; the
-  // 4WD4M car retired them (U-79).
-  ESP_SER: "Wireless Car",
-  ESP_CLI: "Wireless Car",
   "2WD1M": "2WD1M Car",
   AUTO: "Self Balance Car",
 };
