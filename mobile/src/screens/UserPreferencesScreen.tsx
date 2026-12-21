@@ -41,6 +41,7 @@ import {
   fetchKnownDevices,
   renameDevice,
   forgetDevice,
+  editDevice,
   pushLocalDevicesToCloud,
   type KnownDevice,
 } from "../services/deviceProfileRegistryService";
@@ -491,19 +492,30 @@ export function UserPreferencesScreen() {
                             onPress={() => {
                               feedbackTap();
                               Alert.alert(
-                                "Factory reset the car?",
-                                "This erases saved Wi-Fi networks, the car name and settings, and removes the car from this phone. Restart the car to finish.",
+                                "Reset this device's saved data?",
+                                "Clears the saved networks, name and settings for this device in the app. The car itself is not touched; connect from the Remote screen to factory-reset the car.",
                                 [
                                   { text: "Cancel", style: "cancel" },
                                   {
-                                    text: "Reset car",
+                                    text: "Reset",
                                     style: "destructive",
                                     onPress: async () => {
-                                      Alert.alert(
-                                        "Car must be connected",
-                                        "Factory reset sends FACTORY;RESET to the car over Bluetooth/Wi-Fi. Please connect to the car from the Remote screen first, then try again.",
-                                        [{ text: "OK", style: "default" }]
+                                      setDeviceBusy(true);
+                                      const result = await editDevice(
+                                        device.profileKey,
+                                        { savedRouters: [], name: device.name },
                                       );
+                                      setDeviceBusy(false);
+                                      if (!result.ok) {
+                                        Alert.alert(
+                                          "Could not reset",
+                                          result.error ?? "Try again.",
+                                        );
+                                        return;
+                                      }
+                                      feedbackTap();
+                                      void loadDevices();
+                                      Alert.alert("Done", "Device data cleared.");
                                     },
                                   },
                                 ],
