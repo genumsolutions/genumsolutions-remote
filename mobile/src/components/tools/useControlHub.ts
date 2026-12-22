@@ -2628,12 +2628,10 @@ export function useControlHub(routeCategory?: string) {
       // unpair call can throw or report failure in those cases; that is not a
       // reason to keep a stale saved entry. Treat any native failure as
       // "already unpaired at OS level" and still remove it from the app.
-      let ok = true;
       try {
-        ok = await sppService.unpairDevice(address);
+        await sppService.unpairDevice(address);
       } catch {
         /* device not paired / module unavailable / timed out -- remove locally */
-        ok = false;
       }
       let next = sppDevicesRef.current.filter((d) => d.address !== address);
       setSppDevices(next);

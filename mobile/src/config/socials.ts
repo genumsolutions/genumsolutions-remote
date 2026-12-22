@@ -3,7 +3,7 @@
 // website's lib/socials.ts socialLinks() 1:1 (same keys, same display
 // order, same empty-URL-means-hidden rule). Kept free of react-native
 // imports so it is unit-testable under node vitest, exactly like the
-// web's helper. UI mapping (Feather icons) lives in SocialsRow.tsx.
+// web's helper. The Pro app renders the chips in SocialsRow.tsx.
 //
 // Social URLs are admin-editable in the shared company_info row (web
 // admin Settings / app Company info editor). An empty URL means the
