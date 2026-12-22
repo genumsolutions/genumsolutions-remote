@@ -117,7 +117,13 @@ export async function getCarModes(): Promise<CarMode[]> {
     if (!data || data.length === 0) return LOCAL_CAR_MODES;
     const modes = data
       .map((row) => mapRow(row as CarModeRow))
-      .filter((m): m is CarMode => m !== null);
+      .filter((m): m is CarMode => m !== null)
+      // Retired: website-server/client car modes (ESP_SER/ESP_CLI) are no
+      // longer offered by the app; protocol support for old cars is kept.
+      .filter((m) => {
+        const t = m.token.toUpperCase();
+        return t !== "ESP_SER" && t !== "ESP_CLI";
+      });
     if (modes.length === 0) return LOCAL_CAR_MODES;
 
     // Overlay the is_planned flags. Deliberately NOT fatal: if this second
