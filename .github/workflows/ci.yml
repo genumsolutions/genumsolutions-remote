@@ -42,7 +42,7 @@ jobs:
         run: npm run test
 
       - name: Doctor
-        run: npx expo-doctor --github-comment
+        run: npx expo-doctor
 
   release-build:
     name: Release build
