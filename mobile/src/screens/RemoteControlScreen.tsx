@@ -816,14 +816,6 @@ export function RemoteControlScreen({ navigation }: Props) {
     </View>
   ) : null;
 
-  // Combined OLED slot: ESP remote OLED + Car/bot own OLED side by side
-  const oledSlot = (
-    <View className="flex-row gap-1">
-      {espOledSlot}
-      {carOledSlot}
-    </View>
-  );
-
   // Additional OLED mirror for the car/bot's OWN physical OLED
   const carOledSlot = (
     <View style={{ width: 180, height: 90 }} className="overflow-hidden rounded-lg">
@@ -842,6 +834,14 @@ export function RemoteControlScreen({ navigation }: Props) {
         previewMode={previewMode}
         projectLabel={projectLabel}
       />
+    </View>
+  );
+
+  // Combined OLED slot: ESP remote OLED + Car/bot own OLED side by side
+  const oledSlot = (
+    <View className="flex-row gap-1">
+      {espOledSlot}
+      {carOledSlot}
     </View>
   );
 
