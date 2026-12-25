@@ -22,6 +22,7 @@ import { RemoteControlScreen } from "../screens/RemoteControlScreen";
 import { DeviceSetupScreen } from "../screens/DeviceSetupScreen";
 import { DeviceConnectionScreen } from "../screens/DeviceConnectionScreen";
 import { UserPreferencesScreen } from "../screens/UserPreferencesScreen";
+import { UserRobotProfileScreen } from "../screens/UserRobotProfileScreen";
 import { UpdateScreen } from "../screens/UpdateScreen";
 import { LegalScreen } from "../screens/LegalScreen";
 import { JournalScreen } from "../screens/JournalScreen";
@@ -73,6 +74,10 @@ const JournalScreenSafe = withErrorBoundary(JournalScreen, "Journal");
 const UserPreferencesScreenSafe = withErrorBoundary(
   UserPreferencesScreen,
   "UserPreferences",
+);
+const UserRobotProfileScreenSafe = withErrorBoundary(
+  UserRobotProfileScreen,
+  "UserRobotProfile",
 );
 
 // Wrapper to adapt UpdateScreen (modal with visible/onClose) to navigation screen
@@ -176,6 +181,16 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "User preferences",
+            headerTintColor: accent,
+            headerBackTitle: "Back",
+          }}
+        />
+        <Stack.Screen
+          name="UserRobotProfile"
+          component={UserRobotProfileScreenSafe}
+          options={{
+            headerShown: true,
+            title: "Robot profile",
             headerTintColor: accent,
             headerBackTitle: "Back",
           }}

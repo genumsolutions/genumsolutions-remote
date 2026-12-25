@@ -32,6 +32,8 @@ export type RootStackParamList = {
   RemoteControl: { category?: string } | undefined;
   /** R4-7: the user hub — devices ever connected + per-robot profiles. */
   UserPreferences: undefined;
+  /** Layered per-robot profile page opened from UserPreferences. */
+  UserRobotProfile: { robotId: string };
   Journal: undefined;
   About: undefined;
   /** Project package page — the same product-style detail the Shop and Pro
