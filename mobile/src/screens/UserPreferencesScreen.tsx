@@ -45,6 +45,7 @@ import {
   pushLocalDevicesToCloud,
   type KnownDevice,
 } from "../services/deviceProfileRegistryService";
+import { resetControlProfileToDefaults } from "../services/ecosystemSyncService";
 import { feedbackTap } from "../services/hapticsService";
 import { useAccentColor } from "../theme/accent";
 
@@ -501,6 +502,7 @@ export function UserPreferencesScreen() {
                                     style: "destructive",
                                     onPress: async () => {
                                       setDeviceBusy(true);
+                                      void resetControlProfileToDefaults(device.profileKey);
                                       const result = await editDevice(
                                         device.profileKey,
                                         { savedRouters: [], name: device.name },
