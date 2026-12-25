@@ -46,6 +46,9 @@ import {
   type KnownDevice,
 } from "../services/deviceProfileRegistryService";
 import { resetControlProfileToDefaults } from "../services/ecosystemSyncService";
+import { sppService } from "../services/sppService";
+import { bleService } from "../services/bleService";
+import { wifiService } from "../services/wifiService";
 import { feedbackTap } from "../services/hapticsService";
 import { useAccentColor } from "../theme/accent";
 
@@ -502,6 +505,22 @@ export function UserPreferencesScreen() {
                                     style: "destructive",
                                     onPress: async () => {
                                       setDeviceBusy(true);
+                                      const connected =
+                                        sppService.isConnected ||
+                                        bleService.isConnected ||
+                                        wifiService.isConnected;
+                                      if (connected) {
+                                        try {
+                                          if (sppService.isConnected)
+                                            await sppService.sendLine("FACTORY;RESET");
+                                          if (bleService.isConnected)
+                                            await bleService.sendLine("FACTORY;RESET");
+                                          if (wifiService.isConnected)
+                                            await wifiService.sendLine("FACTORY;RESET");
+                                        } catch {
+                                          /* best effort */
+                                        }
+                                      }
                                       void resetControlProfileToDefaults(device.profileKey);
                                       const result = await editDevice(
                                         device.profileKey,
