@@ -65,6 +65,7 @@ import { SmartCityDeck } from "../components/tools/decks/SmartCityDeck";
 import { SmartDustbinDeck } from "../components/tools/decks/SmartDustbinDeck";
 import { HandheldDeck } from "../components/tools/decks/HandheldDeck";
 import { DroneControls } from "../components/tools/DroneControls";
+import { isSupported } from "../types/telemetry-matrix";
 import { ConnectivityTab, InlineMessage } from "../components/tools/connection";
 import { carWebPageIp, carWebPageUrl } from "../components/tools/connection/dial";
 import { isCarPageReachable } from "../components/tools/CarPageServingState";
@@ -630,6 +631,15 @@ export function RemoteControlScreen({ navigation }: Props) {
   // Pads are the primary drive surface — show them by default for every mode;
   // users can still hide via Settings (choice lives for the session only).
   const [showJoystick, setShowJoystick] = useState(true);
+  // Phase 6C: the control panel defaults to the self-balance PID HUD deck
+  // (BalanceControls) whenever the connected car is in an AUTO/PID mode.
+  // Picking any other view tab pins the choice for this session.
+  const pidAutoActive = activeMode.controls.includes("pid-auto");
+  const [viewPicked, setViewPicked] = useState(false);
+  useEffect(() => {
+    if (viewPicked || !linked) return;
+    setShowJoystick(!pidAutoActive);
+  }, [viewPicked, linked, pidAutoActive]);
   const [reconnecting, setReconnecting] = useState(false);
   // Phase 2 (owner 2026-10-12): `showRouter` now opens the CONNECTIVITY panel
   // (BT + Wi-Fi + router management in one place). The connection method the
@@ -741,6 +751,7 @@ export function RemoteControlScreen({ navigation }: Props) {
     getProjectCategory(activeCategory)?.name ??
     (activeCategory ? activeCategory : "Car");
   const is4wd4mActive = !is2wd1mActive && activeCategory === "robocar";
+  const steeringSupported = is2wd1mActive && isSupported("steering", "2WD1M");
   // Car info truth: while linked, name the real car (Balance Bot / 2WD1M Car /
   // 4WD4M Car) from its link identity and reported mode instead of the
   // generic category label for every car.
@@ -1170,6 +1181,7 @@ export function RemoteControlScreen({ navigation }: Props) {
               <Pressable
                 onPress={() => {
                   feedbackTap();
+                  setViewPicked(true);
                   setShowJoystick(true);
                   setUseJoystick(false);
                   setShowSettings(false);
@@ -1190,6 +1202,7 @@ export function RemoteControlScreen({ navigation }: Props) {
               <Pressable
                 onPress={() => {
                   feedbackTap();
+                  setViewPicked(true);
                   setShowJoystick(true);
                   setUseJoystick(true);
                   setShowSettings(false);
@@ -1210,6 +1223,7 @@ export function RemoteControlScreen({ navigation }: Props) {
               <Pressable
                 onPress={() => {
                   feedbackTap();
+                  setViewPicked(true);
                   setShowJoystick(false);
                   setShowRouter(false);
                   setShowSettings(false);
@@ -1229,6 +1243,7 @@ export function RemoteControlScreen({ navigation }: Props) {
               <Pressable
                 onPress={() => {
                   feedbackTap();
+                  setViewPicked(true);
                   setShowJoystick(false);
                   setShowRouter(true);
                   setShowSettings(false);
@@ -1248,6 +1263,7 @@ export function RemoteControlScreen({ navigation }: Props) {
               <Pressable
                 onPress={() => {
                   feedbackTap();
+                  setViewPicked(true);
                   setShowJoystick(false);
                   setShowRouter(false);
                   setShowSettings(true);
@@ -1263,6 +1279,11 @@ export function RemoteControlScreen({ navigation }: Props) {
                   size={13}
                   color={showSettings ? "#ffffff" : "#64748b"}
                 />
+                <Text
+                  className={`text-[12px] font-bold ${showSettings ? "text-white" : "text-muted"}`}
+                >
+                  Settings
+                </Text>
               </Pressable>
             </View>
           ) : null}
@@ -1501,7 +1522,10 @@ export function RemoteControlScreen({ navigation }: Props) {
 
             {/* Group 2 — Driving: steering limit + trim (2WD1M only). It
                 renders BEFORE the danger zone — a destructive action never
-                sits above the settings it belongs with. */}
+                sits above the settings it belongs with. Phase 6C: the whole
+                group is hidden on cars without steering (Balance Bot,
+                4WD4M) instead of showing disabled rows. */}
+            {steeringSupported && (
             <SettingsGroup title="Driving" icon="navigation">
               {/* Steering limit + Trim (2WD1M only) */}
               <View
@@ -1554,6 +1578,7 @@ export function RemoteControlScreen({ navigation }: Props) {
                 </View>
               </View>
             </SettingsGroup>
+            )}
             {/* Max speed — its own tile, per the design. */}
             <SettingsGroup title="Max speed" icon="activity">
               <View className="mt-1 min-h-11 flex-row items-center justify-between">

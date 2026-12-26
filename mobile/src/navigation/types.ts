@@ -34,6 +34,8 @@ export type RootStackParamList = {
   UserPreferences: undefined;
   /** Layered per-robot profile page opened from UserPreferences. */
   UserRobotProfile: { robotId: string };
+  /** Layered per-car detail page opened from UserPreferences. */
+  UserDeviceDetail: { profileKey: string };
   Journal: undefined;
   About: undefined;
   /** Project package page — the same product-style detail the Shop and Pro

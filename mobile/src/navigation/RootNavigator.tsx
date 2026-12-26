@@ -23,6 +23,7 @@ import { DeviceSetupScreen } from "../screens/DeviceSetupScreen";
 import { DeviceConnectionScreen } from "../screens/DeviceConnectionScreen";
 import { UserPreferencesScreen } from "../screens/UserPreferencesScreen";
 import { UserRobotProfileScreen } from "../screens/UserRobotProfileScreen";
+import { UserDeviceDetailScreen } from "../screens/UserDeviceDetailScreen";
 import { UpdateScreen } from "../screens/UpdateScreen";
 import { LegalScreen } from "../screens/LegalScreen";
 import { JournalScreen } from "../screens/JournalScreen";
@@ -78,6 +79,10 @@ const UserPreferencesScreenSafe = withErrorBoundary(
 const UserRobotProfileScreenSafe = withErrorBoundary(
   UserRobotProfileScreen,
   "UserRobotProfile",
+);
+const UserDeviceDetailScreenSafe = withErrorBoundary(
+  UserDeviceDetailScreen,
+  "UserDeviceDetail",
 );
 
 // Wrapper to adapt UpdateScreen (modal with visible/onClose) to navigation screen
@@ -191,6 +196,16 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "Robot profile",
+            headerTintColor: accent,
+            headerBackTitle: "Back",
+          }}
+        />
+        <Stack.Screen
+          name="UserDeviceDetail"
+          component={UserDeviceDetailScreenSafe}
+          options={{
+            headerShown: true,
+            title: "Car details",
             headerTintColor: accent,
             headerBackTitle: "Back",
           }}
