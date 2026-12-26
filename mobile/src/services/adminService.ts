@@ -1493,6 +1493,16 @@ export async function clearAllUserPreferences(): Promise<void> {
   await clearAllCarProfiles();
 }
 
+export async function clearAllLogs(): Promise<void> {
+  await clearAllCrashReports();
+  await clearAllAppLogs();
+  const { error } = await supabase
+    .from("user_activity_log")
+    .delete()
+    .not("id", "is", null);
+  if (error) throw error;
+}
+
 export async function freshStartAllCarData(): Promise<void> {
   // Mirrors the fleet migration (20261201000000_fresh_start_all_car_data.sql)
   // for the tables the mobile admin can reach under existing RLS.

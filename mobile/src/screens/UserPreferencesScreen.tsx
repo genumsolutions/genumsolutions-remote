@@ -372,7 +372,7 @@ export function UserPreferencesScreen() {
               ) : devices.length === 0 ? (
                 <View className="mt-3 rounded-2xl border border-line bg-card p-4">
                   <Text className="text-sm text-muted">
-                    No devices yet — connect a car from the Projects tab and it
+                    No devices yet — connect a car from the Control Panel and it
                     appears here automatically, whichever way you linked it.
                   </Text>
                 </View>
@@ -524,12 +524,12 @@ export function UserPreferencesScreen() {
                             onPress={() => {
                               feedbackTap();
                               Alert.alert(
-                                "Reset this device's saved data?",
-                                "Clears the saved networks, name and settings for this device in the app. The car itself is not touched; connect from the Remote screen to factory-reset the car.",
+                                "Factory reset this device?",
+                                "This erases saved Wi-Fi networks, the device name and settings, and removes the saved data for this device. If a car is connected, FACTORY;RESET is also sent to wipe its flash.",
                                 [
                                   { text: "Cancel", style: "cancel" },
                                   {
-                                    text: "Reset",
+                                    text: "Reset device",
                                     style: "destructive",
                                     onPress: async () => {
                                       setDeviceBusy(true);
@@ -564,7 +564,12 @@ export function UserPreferencesScreen() {
                                       }
                                       feedbackTap();
                                       void loadDevices();
-                                      Alert.alert("Done", "Device data cleared.");
+                                      Alert.alert(
+                                        connected ? "Factory reset sent" : "Device data cleared",
+                                        connected
+                                          ? "FACTORY;RESET was sent to the car and your saved data was reset. Restart the car to finish."
+                                          : "Your saved data was cleared. No car was connected, so its flash was not wiped.",
+                                      );
                                     },
                                   },
                                 ],

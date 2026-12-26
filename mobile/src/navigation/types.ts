@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
   Account: undefined;
   Admin: undefined;
+  AdminUserDetail: { userId: string };
   Update: undefined;
   Tools: { category?: string } | undefined;
   /** Immersive game-style joystick remote window (opened from the Control

@@ -49,6 +49,9 @@ export function ModeChooser({
   // its row text is tuned for that surface, so it reads the same in light
   // mode — matching the ESP32 remote's hardware UI this component mirrors.
   const { themeMode } = useApp();
+  // Pro (dark) and Remote (cockpit) both use the high-contrast icon palette.
+  const darkSurface =
+    themeMode === "dark" || (themeMode as string) === "cockpit";
   const catalogue = modes && modes.length > 0 ? modes : LOCAL_CAR_MODES;
   const spin = useRef(new Animated.Value(0)).current;
   const spinDeg = spin.interpolate({
@@ -125,7 +128,7 @@ export function ModeChooser({
           color={
             highlighted
               ? "#334155"
-              : themeMode === "dark" || themeMode === "cockpit"
+              : darkSurface
                 ? "#cbd5e1"
                 : "#475569"
           }
@@ -158,7 +161,7 @@ export function ModeChooser({
             name="rotate-ccw"
             size={16}
             color={
-              themeMode === "dark" || themeMode === "cockpit"
+              darkSurface
                 ? "#e2e8f0"
                 : "#334155"
             }

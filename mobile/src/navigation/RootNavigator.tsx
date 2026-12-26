@@ -11,6 +11,7 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { AdminScreen } from "../screens/AdminScreen";
+import { AdminUserDetailScreen } from "../screens/AdminUserDetailScreen";
 import { AccountScreen } from "../screens/AccountScreen";
 import { MenuScreen } from "../screens/MenuScreen";
 import { RemoteHomeScreen } from "../screens/RemoteHomeScreen";
@@ -70,6 +71,10 @@ const DeviceConnectionScreenSafe = withErrorBoundary(
   "DeviceConnection",
 );
 const AdminScreenSafe = withErrorBoundary(AdminScreen, "Admin");
+const AdminUserDetailScreenSafe = withErrorBoundary(
+  AdminUserDetailScreen,
+  "AdminUserDetail",
+);
 const LegalScreenSafe = withErrorBoundary(LegalScreen, "Legal");
 const JournalScreenSafe = withErrorBoundary(JournalScreen, "Journal");
 const UserPreferencesScreenSafe = withErrorBoundary(
@@ -206,6 +211,16 @@ export function RootNavigator() {
           options={{
             headerShown: true,
             title: "Car details",
+            headerTintColor: accent,
+            headerBackTitle: "Back",
+          }}
+        />
+        <Stack.Screen
+          name="AdminUserDetail"
+          component={AdminUserDetailScreenSafe}
+          options={{
+            headerShown: true,
+            title: "User detail",
             headerTintColor: accent,
             headerBackTitle: "Back",
           }}

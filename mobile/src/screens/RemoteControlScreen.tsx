@@ -65,7 +65,6 @@ import { SmartCityDeck } from "../components/tools/decks/SmartCityDeck";
 import { SmartDustbinDeck } from "../components/tools/decks/SmartDustbinDeck";
 import { HandheldDeck } from "../components/tools/decks/HandheldDeck";
 import { DroneControls } from "../components/tools/DroneControls";
-import { isSupported } from "../types/telemetry-matrix";
 import { ConnectivityTab, InlineMessage } from "../components/tools/connection";
 import { carWebPageIp, carWebPageUrl } from "../components/tools/connection/dial";
 import { isCarPageReachable } from "../components/tools/CarPageServingState";
@@ -80,6 +79,7 @@ import {
 import { feedbackTap } from "../services/hapticsService";
 import { getProjectCategory } from "../config/project-catalog";
 import { useAccentColor } from "../theme/accent";
+import { isSupported } from "../types/telemetry-matrix";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RemoteControl">;
 type Route = RouteProp<RootStackParamList, "RemoteControl">;
@@ -285,7 +285,8 @@ export function RemoteControlScreen({ navigation }: Props) {
   const accent = useAccentColor();
   const route = useRoute<Route>();
   const routeCategory = route.params?.category;
-  const hub = useControlHub(routeCategory);
+  const { user } = useApp();
+  const hub = useControlHub(routeCategory, user?.id);
 
   // Settings-tab network manager: full add/edit/delete/scan (connectivity only
   // switches). Mirrors ConnectionSection's handlers.
@@ -453,6 +454,7 @@ export function RemoteControlScreen({ navigation }: Props) {
     setAutoJoinRouter,
     resetCarData,
     factoryResetApp,
+    forgetBluetoothDevice,
     showConnectionMessage,
   } = hub;
 
@@ -840,7 +842,8 @@ export function RemoteControlScreen({ navigation }: Props) {
     </View>
   ) : null;
 
-  // Additional OLED mirror for the car/bot's OWN physical OLED
+  // Additional OLED mirror for the car/bot's OWN physical OLED — mirrors the
+  // car Oled_1_3 display (FW_NAME header, Mode/Status/Speed body, network info).
   const carOledSlot = (
     <View style={{ width: 180, height: 90 }} className="overflow-hidden rounded-lg">
       <CarOledDisplay
@@ -1005,9 +1008,6 @@ export function RemoteControlScreen({ navigation }: Props) {
             feedbackTap();
             setReconnecting(true);
             try {
-              // U-120 Phase C: the ONLY reconnect path — routes through the
-              // method that dropped (Bluetooth retry / Wi-Fi re-dial) and runs
-              // only because the user tapped Reconnect.
               await handleReconnectConfirm();
             } finally {
               setReconnecting(false);
@@ -1578,8 +1578,8 @@ export function RemoteControlScreen({ navigation }: Props) {
             <SettingsGroup title="Driving" icon="navigation">
               {/* Steering limit + Trim (2WD1M only) */}
               <View
-                className={`${is2wd1mActive ? "" : "opacity-40"}`}
-                pointerEvents={is2wd1mActive ? "auto" : "none"}
+                className={`${steeringSupported ? "" : "opacity-40"}`}
+                pointerEvents={steeringSupported ? "auto" : "none"}
               >
                 <View className="mt-1 min-h-11 flex-row items-center justify-between">
                   <Text className="text-[10px] font-bold uppercase tracking-wide text-muted">
@@ -1780,6 +1780,44 @@ export function RemoteControlScreen({ navigation }: Props) {
                   hitSlop={6}
                 >
                   <Text className="text-xs font-bold text-red-600">Clear all</Text>
+                </Pressable>
+              </View>
+              <View className="mt-1 mb-4 min-h-11 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-[10px] font-bold uppercase tracking-wide text-red-600">
+                    Forget device
+                  </Text>
+                  <Text className="mt-0.5 text-[9px] text-muted">
+                    Removes this car from the saved device list on this phone.
+                  </Text>
+                </View>
+                <Pressable
+                  testID="forget-device"
+                  onPress={() => {
+                    feedbackTap();
+                    Alert.alert(
+                      "Forget device?",
+                      "This removes the saved device from this phone. Your account is kept.",
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Forget",
+                          style: "destructive",
+                          onPress: async () => {
+                            try {
+                              if (deviceName) await forgetBluetoothDevice(deviceName);
+                            } catch {}
+                            showConnectionMessage("Device forgotten", "success");
+                            navigation.goBack();
+                          },
+                        },
+                      ],
+                    );
+                  }}
+                  className="rounded-full border border-red-200 px-3 py-1.5"
+                  hitSlop={6}
+                >
+                  <Text className="text-xs font-bold text-red-600">Forget</Text>
                 </Pressable>
               </View>
             </SettingsGroup>
