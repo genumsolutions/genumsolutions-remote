@@ -1950,30 +1950,34 @@ export function RemoteControlScreen({ navigation }: Props) {
                 )}
                 <View className="min-h-0 min-w-0 flex-1">
                   {showJoystick ? (
-                    <DriveControls
-                      canControl={canControl}
-                      isDrone={isDrone}
-                      activeMode={activeMode}
-                      speed={speed}
-                      servo={servo}
-                      pidKp={pidKp}
-                      pidKi={pidKi}
-                      pidKd={pidKd}
-                      pidOut={pidOut}
-                      pidOff={pidOff}
-                      useJoystick={useJoystick}
-                      onDirection={handleDirection}
-                      onSpeed={(v) => handleSpeed(Math.min(v, maxSpeedCap))}
-                      onServo={handleServo}
-                      onPid={applyPid}
-                      onSignedDrive={is2wd1mActive ? handleStickDrive : undefined}
-                      steerLimit={is2wd1mActive ? steerLimit : undefined}
-                      safetyLimits={hub.safetyLimits}
-                      compact
-                      navActiveRef={navActiveRef}
-                      onNavInput={navInput}
-                      telemetrySlot={statusBoxSlot}
-                    />
+                    <View className="min-h-0 flex-1 flex-col gap-2">
+                      <View className="items-center py-1">{statusBoxSlot}</View>
+                      <View className="min-h-0 flex-1">
+                        <DriveControls
+                          canControl={canControl}
+                          isDrone={isDrone}
+                          activeMode={activeMode}
+                          speed={speed}
+                          servo={servo}
+                          pidKp={pidKp}
+                          pidKi={pidKi}
+                          pidKd={pidKd}
+                          pidOut={pidOut}
+                          pidOff={pidOff}
+                          useJoystick={useJoystick}
+                          onDirection={handleDirection}
+                          onSpeed={(v) => handleSpeed(Math.min(v, maxSpeedCap))}
+                          onServo={handleServo}
+                          onPid={applyPid}
+                          onSignedDrive={is2wd1mActive ? handleStickDrive : undefined}
+                          steerLimit={is2wd1mActive ? steerLimit : undefined}
+                          safetyLimits={hub.safetyLimits}
+                          compact
+                          navActiveRef={navActiveRef}
+                          onNavInput={navInput}
+                        />
+                      </View>
+                    </View>
                   ) : pidAutoActive ? (
                     <BalanceControls
                       canControl={canControl}
