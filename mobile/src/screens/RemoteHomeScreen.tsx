@@ -9,6 +9,7 @@
 // controls and telemetry live in ToolsScreen / RemoteControlScreen, so this
 // page stays fast and never competes with a live link.
 // =====================================================================
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -18,6 +19,9 @@ import { useAccentColor } from "../theme/accent";
 import { useApp } from "../context/AppContext";
 import { company } from "../config/company";
 import type { RootStackParamList } from "../navigation/types";
+import { PROJECT_REGISTRY } from "../config/project-registry";
+import { fetchKnownDevices } from "../services/deviceProfileRegistryService";
+import { fetchUserCrashReports } from "../services/crashReportService";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IconName = ComponentProps<typeof Feather>["name"];
@@ -31,6 +35,30 @@ export function RemoteHomeScreen() {
   const navigation = useNavigation<Nav>();
   const accent = useAccentColor();
   const { isSignedIn, user, isPro, isStaff, setAuthSheetOpen } = useApp();
+  // Phase 6C: Ecosystem & App Summary data.
+  const [savedRobots, setSavedRobots] = useState(0);
+  const [crashReports, setCrashReports] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void fetchKnownDevices()
+      .then((r) => {
+        if (active) setSavedRobots(r.devices.length);
+      })
+      .catch(() => undefined);
+    if (user?.id) {
+      void fetchUserCrashReports(user.id)
+        .then((rows) => {
+          if (active) setCrashReports(rows.length);
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+  const builtCount = PROJECT_REGISTRY.filter((p) => p.status === "built").length;
+  const upcomingCount = PROJECT_REGISTRY.filter((p) => p.status === "coming-soon").length;
+  const categoryCount = new Set(PROJECT_REGISTRY.map((p) => p.category)).size;
 
   // AUDIT-2026-12-09 (R-13): "Control panel" was listed here as well as the
   // hero's "Open control panel" button and the Projects tab — three entries to
@@ -227,7 +255,67 @@ export function RemoteHomeScreen() {
         </View>
       </View>
 
+      {/* ---- Ecosystem & App Summary (Phase 6C) ---- */}
+      <View className="mx-4 mt-6 rounded-2xl border border-line bg-card p-4">
+        <Text className="text-[11px] font-black uppercase tracking-[.18em] text-muted">
+          Ecosystem & App Summary
+        </Text>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          <SummaryTile label="Saved robots" value={String(savedRobots)} />
+          <SummaryTile label="Built projects" value={String(builtCount)} />
+          <SummaryTile label="Upcoming" value={String(upcomingCount)} />
+          <SummaryTile label="Categories" value={String(categoryCount)} />
+          <SummaryTile label="Health reports" value={String(crashReports)} />
+        </View>
+        <Text className="mt-3 text-[11px] leading-4 text-muted">
+          {savedRobots > 0
+            ? `Last active device: ${user?.name || "your saved garage"} · ${crashReports > 0 ? "check Logs for resets" : "no crash reports"}`
+            : "No saved device yet. Connect a device to build your garage."}
+        </Text>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          <SummaryLink
+            label="Control Panel"
+            onPress={() => navigation.navigate("Tools")}
+          />
+          <SummaryLink
+            label="User Preferences"
+            onPress={() => navigation.navigate("UserPreferences")}
+          />
+          <SummaryLink
+            label="Learning"
+            onPress={() => navigation.navigate("Main", { screen: "Learning" } as never)}
+          />
+          {isStaff ? (
+            <SummaryLink label="Admin" onPress={() => navigation.navigate("Admin")} />
+          ) : null}
+        </View>
+      </View>
+
     </ScrollView>
+  );
+}
+
+function SummaryTile({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="min-w-[92px] flex-1 rounded-xl border border-line bg-surface px-3 py-2">
+      <Text className="text-lg font-black text-ink">{value}</Text>
+      <Text className="text-[10px] font-bold uppercase tracking-wide text-muted">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function SummaryLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className="rounded-full border border-line px-3 py-1.5 active:opacity-70"
+    >
+      <Text className="text-[11px] font-bold text-navy">{label}</Text>
+    </Pressable>
   );
 }
 
