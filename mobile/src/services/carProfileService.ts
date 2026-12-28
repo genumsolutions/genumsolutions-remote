@@ -173,6 +173,8 @@ export function toCloudRecord(
     // U-97: the last firmware restart record for this car, so the diagnostics
     // panel survives a power cycle and a second device sees the same history.
     diagnostics: prefs.diagnostics ?? null,
+    // Car naming: whether the user set the name (vs. auto-generated).
+    friendly_name_set_by_user: prefs.friendlyNameSetByUser === true,
   };
   return {
     profile_key: profileKey,
@@ -375,6 +377,10 @@ export function prefsFromCloudSettings(
       SYNCABLE_SETTINGS.boot_autojoin(s.boot_autojoin) ?? base.bootAutojoin,
     diagnostics:
       SYNCABLE_SETTINGS.diagnostics(s.diagnostics) ?? base.diagnostics ?? null,
+    friendlyNameSetByUser:
+      typeof s.friendly_name_set_by_user === "boolean"
+        ? (s.friendly_name_set_by_user as boolean)
+        : base.friendlyNameSetByUser,
   } as DevicePrefs;
 }
 

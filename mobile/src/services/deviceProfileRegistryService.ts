@@ -150,7 +150,12 @@ function prefsToKnownDevice(
     source,
     mirrored: false,
     name:
-      prefs?.name ||
+      (() => {
+        const raw = prefs?.name?.trim();
+        const isMac = !!raw && /^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$/.test(raw);
+        if (raw && !isMac) return raw;
+        return null;
+      })() ||
       (fw
         ? `Car ${fw}`
         : prefs?.uniqueId
@@ -159,9 +164,11 @@ function prefsToKnownDevice(
             ? `Car ${profileKey.slice(5, 13)}`
             : profileKey.startsWith("fw:")
               ? `Car ${profileKey.slice(3, 11)}`
-              : profileKey.length > 12
-                ? `Device ${profileKey.slice(0, 8)}`
-                : profileKey),
+              : /^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$/.test(profileKey)
+                ? `Car ${profileKey.replace(/:/g, "").slice(-6).toUpperCase()}`
+                : profileKey.length > 12
+                  ? `Device ${profileKey.slice(0, 8)}`
+                  : profileKey),
     uniqueId: prefs?.uniqueId ?? fw,
     btIds: prefs?.btIds ?? [],
     savedRouters: prefs?.savedRouters ?? [],
@@ -194,7 +201,10 @@ function cloudToKnownDevice(row: CarProfileCloudRecord): KnownDevice {
   const num = (v: unknown): number | null =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
   const device = prefsToKnownDevice(row.profile_key, null, "cloud");
-  device.name = row.car_name || device.name;
+  const carName = row.car_name?.trim();
+  const carNameIsMac =
+    !!carName && /^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$/.test(carName);
+  if (carName && !carNameIsMac) device.name = carName;
   device.uniqueId = row.unique_id ?? device.uniqueId;
   device.savedRouters = Array.isArray(s.saved_routers)
     ? (s.saved_routers as string[])
@@ -309,7 +319,11 @@ export async function renameDevice(
   if (!clean) return { ok: false, error: "Name is required." };
   const prefs = await deviceMemory.read(profileKey);
   if (prefs) {
-    await deviceMemory.write(profileKey, { ...prefs, name: clean });
+    await deviceMemory.write(profileKey, {
+      ...prefs,
+      name: clean,
+      friendlyNameSetByUser: true,
+    });
   }
   if (supabase) {
     // No local record (cloud-only device): build a minimal row from the
@@ -321,6 +335,7 @@ export async function renameDevice(
         {
           ...(prefs ?? cloudRowToPrefs(row)),
           name: clean,
+          friendlyNameSetByUser: true,
         } as DevicePrefs,
         profileKey,
       );
@@ -367,6 +382,7 @@ function stubPrefs(profileKey: string, name: string): DevicePrefs {
   return {
     address: profileKey,
     name,
+    friendlyNameSetByUser: true,
     modeId: null,
     speed: 170,
     servo: 90,
