@@ -366,7 +366,7 @@ export function AdminUserDetailScreen() {
         )}
       </View>
 
-      {/* Crash / health reports */}
+      {/* Crash / health reports (user preferences → logs) */}
       <View className="mt-4 rounded-xl border border-line bg-card p-4">
         <Text className="text-xs font-bold uppercase tracking-wide text-muted">
           Crash & health reports ({crashReports.length})

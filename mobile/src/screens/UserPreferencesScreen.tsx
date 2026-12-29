@@ -42,6 +42,7 @@ import {
   renameDevice,
   forgetDevice,
   editDevice,
+  resetDeviceDefaults,
   pushLocalDevicesToCloud,
   type KnownDevice,
 } from "../services/deviceProfileRegistryService";
@@ -56,6 +57,10 @@ import { wifiService } from "../services/wifiService";
 import { feedbackTap } from "../services/hapticsService";
 import { useAccentColor } from "../theme/accent";
 import { AdminSubTabs } from "../components/admin/AdminSubTabs";
+import {
+  listUserActivityLogs,
+  type AdminUserLog,
+} from "../services/adminService";
 
 type DraftPair = { key: string; value: string };
 
@@ -88,12 +93,17 @@ export function UserPreferencesScreen() {
   const [deviceBusy, setDeviceBusy] = useState(false);
   // Technical identifiers stay hidden by default; reveal on demand.
   const [detailsKey, setDetailsKey] = useState<string | null>(null);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
   // ── Logs: per-user crash reports (firmware health) ──
   const [crashReports, setCrashReports] = useState<UserCrashReport[]>([]);
   const [crashLoaded, setCrashLoaded] = useState(false);
-  type PrefSubTab = "Projects" | "Logs" | "Robot Profiles";
-  const [subTab, setSubTab] = useState<PrefSubTab>("Projects");
+  // ── Activity: this user's activity log ──
+  const [userActivity, setUserActivity] = useState<AdminUserLog[]>([]);
+  const [userActivityLoaded, setUserActivityLoaded] = useState(false);
+  type PrefSubTab = "Devices" | "Robot Profiles" | "Activity" | "Logs";
+  const [subTab, setSubTab] = useState<PrefSubTab>("Devices");
 
   // Editor state: null = list view; a robotId = editing (or '' = creating).
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -136,23 +146,36 @@ export function UserPreferencesScreen() {
     setCrashLoaded(true);
   }, [user?.id]);
 
+  const loadUserActivity = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const result = await listUserActivityLogs(1, 50, user.id);
+      setUserActivity(result.entries);
+    } catch {
+      /* best effort */
+    }
+    setUserActivityLoaded(true);
+  }, [user?.id]);
+
   useEffect(() => {
     if (isSignedIn) {
       void load();
       void loadDevices();
       void loadCrashReports();
+      void loadUserActivity();
     }
-  }, [isSignedIn, load, loadDevices, loadCrashReports]);
+  }, [isSignedIn, load, loadDevices, loadCrashReports, loadUserActivity]);
   useFocusEffect(
     useCallback(() => {
       if (!isSignedIn) return;
       void load();
       void loadDevices();
       void loadCrashReports();
+      void loadUserActivity();
       void pushLocalDevicesToCloud().then((r) => {
         if (r.pushed > 0) void loadDevices();
       });
-    }, [isSignedIn, load, loadDevices, loadCrashReports]),
+    }, [isSignedIn, load, loadDevices, loadCrashReports, loadUserActivity]),
   );
 
   // ── R4-7 device actions (set · edit · delete) ──
@@ -321,7 +344,7 @@ export function UserPreferencesScreen() {
         </View>
       </View>
 
-      {/* User profile summary */}
+      {/* User profile summary (Task 2.6) */}
       {isSignedIn && user ? (
         <View className="mt-4 rounded-2xl border border-line bg-card p-4">
           <View className="flex-row items-center gap-3">
@@ -381,7 +404,7 @@ export function UserPreferencesScreen() {
         <>
           <View className="mt-4">
             <AdminSubTabs
-              items={["Projects", "Logs", "Robot Profiles"]}
+              items={["Devices", "Robot Profiles", "Activity", "Logs"]}
               value={subTab}
               onChange={setSubTab}
               label="User preferences sections"
@@ -404,12 +427,12 @@ export function UserPreferencesScreen() {
           )}
 
           {/* ── ① MY DEVICES (R4-7) ─────────────────────────────────── */}
-          {isPro && subTab === "Projects" && (
+          {isPro && subTab === "Devices" && (
             <View className="mt-5">
               <View className="flex-row items-center gap-1">
                 <Feather name="hard-drive" size={12} color={accent} />
                 <Text className="text-[11px] font-black uppercase tracking-wide text-muted">
-                  My projects ({devices.length})
+                  Devices ({devices.length})
                 </Text>
                 {devicesOffline ? (
                   <View className="ml-auto rounded-full bg-gold/20 px-2 py-0.5">
@@ -424,7 +447,102 @@ export function UserPreferencesScreen() {
                     </Text>
                   </View>
                 )}
+                <Pressable
+                  onPress={() => {
+                    setSelectMode((v) => !v);
+                    if (selectMode) setSelectedKeys(new Set());
+                  }}
+                  className="ml-2 rounded-lg border border-line px-2 py-0.5"
+                >
+                  <Text className="text-[10px] font-bold text-ink">
+                    {selectMode ? "Done" : "Select"}
+                  </Text>
+                </Pressable>
               </View>
+
+              {selectMode && devices.length > 0 ? (
+                <View className="mt-2 flex-row items-center gap-2">
+                  <Text className="text-[11px] font-bold text-muted">
+                    {selectedKeys.size} selected
+                  </Text>
+                  <Pressable
+                    onPress={() =>
+                      setSelectedKeys(
+                        selectedKeys.size === devices.length
+                          ? new Set()
+                          : new Set(devices.map((d) => d.profileKey)),
+                      )
+                    }
+                    className="rounded-lg border border-line px-2 py-1"
+                  >
+                    <Text className="text-[10px] font-bold text-ink">
+                      {selectedKeys.size === devices.length
+                        ? "Clear all"
+                        : "Select all"}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      if (selectedKeys.size === 0) return;
+                      Alert.alert(
+                        "Reset selected devices to defaults?",
+                        `Reset drive settings (speed, servo, steer, trim, mode) to factory defaults for ${selectedKeys.size} device(s). Device records and routers are kept.`,
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Reset",
+                            style: "destructive",
+                            onPress: async () => {
+                              for (const key of selectedKeys) {
+                                await resetDeviceDefaults(key);
+                              }
+                              setSelectedKeys(new Set());
+                              setSelectMode(false);
+                              void loadDevices();
+                            },
+                          },
+                        ],
+                      );
+                    }}
+                    disabled={selectedKeys.size === 0}
+                    className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1 disabled:opacity-40"
+                  >
+                    <Text className="text-[10px] font-black text-amber-700">
+                      Reset defaults
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      if (selectedKeys.size === 0) return;
+                      Alert.alert(
+                        "Forget selected devices?",
+                        `Remove ${selectedKeys.size} device(s) from this account and phone.`,
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Forget",
+                            style: "destructive",
+                            onPress: async () => {
+                              for (const key of selectedKeys) {
+                                await forgetDevice(key);
+                              }
+                              setSelectedKeys(new Set());
+                              setSelectMode(false);
+                              void loadDevices();
+                            },
+                          },
+                        ],
+                      );
+                    }}
+                    disabled={selectedKeys.size === 0}
+                    className="ml-auto rounded-lg bg-red-600 px-3 py-1 disabled:opacity-40"
+                  >
+                    <Text className="text-[10px] font-black text-white">
+                      Forget selected
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
 
               {!devicesLoaded ? (
                 <View className="mt-4 items-center">
@@ -445,6 +563,24 @@ export function UserPreferencesScreen() {
                       className="rounded-2xl border border-line bg-card p-4"
                     >
                       <View className="flex-row items-center justify-between">
+                        {selectMode ? (
+                          <Pressable
+                            onPress={() => {
+                              setSelectedKeys((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(device.profileKey))
+                                  next.delete(device.profileKey);
+                                else next.add(device.profileKey);
+                                return next;
+                              });
+                            }}
+                            className="mr-2 h-6 w-6 items-center justify-center rounded border border-line"
+                          >
+                            {selectedKeys.has(device.profileKey) ? (
+                              <Feather name="check" size={14} color={accent} />
+                            ) : null}
+                          </Pressable>
+                        ) : null}
                         <Pressable
                           onPress={() => {
                             feedbackTap();
@@ -596,8 +732,8 @@ export function UserPreferencesScreen() {
                             onPress={() => {
                               feedbackTap();
                               Alert.alert(
-                                "Factory reset this device?",
-                                "This erases saved Wi-Fi networks, the device name and settings, and removes the saved data for this device. If a car is connected, FACTORY;RESET is also sent to wipe its flash.",
+                                "Reset car data?",
+                                "Clears this device's saved Wi-Fi networks and resets its saved settings to factory defaults. The name and paired device stay. If a car is connected, FACTORY;RESET is also sent to wipe its flash.",
                                 [
                                   { text: "Cancel", style: "cancel" },
                                   {
@@ -622,6 +758,7 @@ export function UserPreferencesScreen() {
                                         }
                                       }
                                       void resetControlProfileToDefaults(device.profileKey);
+                                      await resetDeviceDefaults(device.profileKey);
                                       const result = await editDevice(
                                         device.profileKey,
                                         { savedRouters: [], name: device.name },
@@ -737,6 +874,49 @@ export function UserPreferencesScreen() {
             )}
           </View>
 
+          )}
+
+          {/* ── ACTIVITY (this user's activity log) ───────────────────── */}
+          {subTab === "Activity" && (
+            <View className="mt-5">
+              <View className="flex-row items-center gap-1">
+                <Feather name="activity" size={12} color={accent} />
+                <Text className="text-[11px] font-black uppercase tracking-wide text-muted">
+                  Activity ({userActivity.length})
+                </Text>
+              </View>
+              {!userActivityLoaded ? (
+                <View className="mt-4 items-center">
+                  <ActivityIndicator color={accent} />
+                </View>
+              ) : userActivity.length === 0 ? (
+                <View className="mt-3 rounded-2xl border border-line bg-card p-4">
+                  <Text className="text-sm text-muted">
+                    No activity recorded yet.
+                  </Text>
+                </View>
+              ) : (
+                <View className="mt-3 space-y-3">
+                  {userActivity.map((entry) => (
+                    <View
+                      key={entry.id}
+                      className="rounded-2xl border border-line bg-card p-4"
+                    >
+                      <Text className="text-sm font-bold text-ink">
+                        {entry.action}
+                      </Text>
+                      <Text className="mt-1 text-[11px] text-muted">
+                        {entry.entityType}
+                        {entry.entityId ? ` · ${entry.entityId}` : ""}
+                      </Text>
+                      <Text className="mt-0.5 text-[10px] text-muted">
+                        {new Date(entry.createdAt).toLocaleString()}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
           )}
 
           {/* ── ② ROBOT PROFILES (existing scope, untouched) ─────────── */}

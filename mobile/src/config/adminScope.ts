@@ -43,7 +43,10 @@ export type AdminScopeTab = (typeof ADMIN_SCOPE_TABS)[number];
 export const ADMIN_SCOPE_USER_SECTIONS = [
   "Users",
   "Robot Profiles",
-  "Logs",
+  "Activity",
+  "Profile Entries",
+  "Crash Reports",
+  "Danger Zone",
 ] as const;
 
 export type AdminScopeUserSection = (typeof ADMIN_SCOPE_USER_SECTIONS)[number];

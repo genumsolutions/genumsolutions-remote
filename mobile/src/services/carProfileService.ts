@@ -148,6 +148,7 @@ export function toCloudRecord(
     mode_id: prefs.modeId ?? null,
     speed: prefs.speed ?? null,
     servo: prefs.servo ?? null,
+    max_speed_cap: prefs.maxSpeedCap ?? null,
     steer_limit: prefs.steerLimit ?? null,
     trim: prefs.trim ?? null,
     use_joystick: prefs.useJoystick ?? null,
@@ -179,6 +180,8 @@ export function toCloudRecord(
   return {
     profile_key: profileKey,
     car_name: (prefs.name ?? "").slice(0, 120),
+    // friendly_name_set_by_user is stored inside settings JSONB to avoid a
+    // schema migration; mirrored to car_profiles.settings.
     unique_id: prefs.uniqueId ?? null,
     settings,
     wifi_history: (prefs.wifiHistory ?? []).slice(0, WIFI_HISTORY_CAP),
