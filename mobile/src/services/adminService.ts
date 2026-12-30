@@ -1542,9 +1542,9 @@ export async function clearAllAdminOverrides(): Promise<void> {
 
 /** Per-user preference blobs stored outside car_profiles / robot_user_settings. */
 export async function clearAllPreferenceBlobs(): Promise<void> {
-  await deleteAllRows("control_profiles", "id");
+  await deleteAllRows("robot_user_settings", "id");
   await deleteAllRows("user_preferences", "user_id");
-  await deleteAllRows("user_settings", "user_id");
+  await deleteAllRows("user_preferences", "user_id");
 }
 
 export async function clearAllUserPreferences(): Promise<void> {

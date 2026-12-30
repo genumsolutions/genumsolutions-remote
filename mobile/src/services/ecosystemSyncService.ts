@@ -1,6 +1,6 @@
 // =====================================================================
 // ecosystemSyncService — shared, offline-first access to the Phase 2
-// additive tables: user_preferences, control_profiles, device_logs,
+// additive tables: user_preferences, robot_user_settings, device_logs,
 // admin_overrides. Follows the carProfileService pattern: local
 // AsyncStorage cache first, Supabase when online, never blocks the UI.
 // =====================================================================
@@ -36,10 +36,18 @@ export async function fetchUserPreferences(): Promise<{ data: UserPreferences | 
       .select("preferences, updated_at")
       .eq("user_id", userId)
       .maybeSingle();
-    if (error || !data) return { data: cached, offline: error ? true : false };
+    // Server is authoritative on connect: if the row was deleted by an admin
+    // Danger Zone action, clear the local cache so the app reflects it
+    // instead of keeping stale preferences.
+    if (!error && !data) {
+      await AsyncStorage.removeItem(PREFS_KEY).catch(() => undefined);
+      return { data: null, offline: false };
+    }
+    if (error) return { data: cached, offline: true };
+    const row = data!;
     const next: UserPreferences = {
-      preferences: (data.preferences as Record<string, unknown>) || {},
-      updatedAt: Date.parse(data.updated_at as string) || Date.now(),
+      preferences: (row.preferences as Record<string, unknown>) || {},
+      updatedAt: Date.parse(row.updated_at as string) || Date.now(),
     };
     await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(next)).catch(() => undefined);
     return { data: next, offline: false };
@@ -66,7 +74,7 @@ export async function saveUserPreferences(preferences: Record<string, unknown>):
   }
 }
 
-// ---------- control_profiles ----------
+// ---------- robot_user_settings (consolidated from control_profiles) ----------
 export type ControlProfile = {
   profileKey: string;
   settings: Record<string, unknown>;
@@ -81,16 +89,30 @@ export async function fetchControlProfile(profileKey: string): Promise<{ data: C
     const userId = await currentUserId();
     if (!userId) return { data: found, offline: true };
     const { data, error } = await supabase
-      .from("control_profiles")
-      .select("profile_key, settings, updated_at")
+      .from("robot_user_settings")
+      .select("robot_id, settings, updated_at")
       .eq("user_id", userId)
-      .eq("profile_key", profileKey)
+      .eq("robot_id", profileKey)
       .maybeSingle();
-    if (error || !data) return { data: found, offline: error ? true : false };
+    // Server authoritative: if the row was deleted, drop it from the local
+    // cache so the app reflects the admin Danger Zone action on next connect.
+    if (!error && !data) {
+      const filtered = cached.filter((p) => p.profileKey !== profileKey);
+      if (filtered.length === 0) {
+        await AsyncStorage.removeItem(CONTROL_KEY).catch(() => undefined);
+      } else {
+        await AsyncStorage.setItem(CONTROL_KEY, JSON.stringify(filtered)).catch(
+          () => undefined,
+        );
+      }
+      return { data: null, offline: false };
+    }
+    if (error) return { data: found, offline: true };
+    const row = data!;
     const next: ControlProfile = {
-      profileKey: data.profile_key as string,
-      settings: (data.settings as Record<string, unknown>) || {},
-      updatedAt: Date.parse(data.updated_at as string) || Date.now(),
+      profileKey: row.robot_id as string,
+      settings: (row.settings as Record<string, unknown>) || {},
+      updatedAt: Date.parse(row.updated_at as string) || Date.now(),
     };
     const updated = cached.filter((p) => p.profileKey !== profileKey);
     updated.push(next);
@@ -112,9 +134,9 @@ export async function saveControlProfile(profileKey: string, settings: Record<st
   try {
     const userId = await currentUserId();
     if (!userId) return { ok: false, offline: true };
-    const { error } = await supabase.from("control_profiles").upsert(
-      { user_id: userId, profile_key: profileKey, settings, updated_at: new Date().toISOString() },
-      { onConflict: "user_id,profile_key" },
+    const { error } = await supabase.from("robot_user_settings").upsert(
+      { user_id: userId, robot_id: profileKey, robot_name: profileKey, settings, updated_at: new Date().toISOString() },
+      { onConflict: "user_id,robot_id" },
     );
     if (error) return { ok: false };
     return { ok: true };
