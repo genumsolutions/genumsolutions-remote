@@ -151,6 +151,7 @@ import {
   clearAllLogs,
 } from "../services/adminService";
 import { AdminSubTabs } from "../components/admin/AdminSubTabs";
+import { UserFilterChips } from "../components/admin/UserFilterChips";
 import {
   dedupeSuggestions,
   isComponentsCatalogRow,
@@ -1772,51 +1773,11 @@ function AdminConsole() {
             ) : null}
             {usersSection === "Activity" ? (
               <View className="flex-1">
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={true}
-                  contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
-                >
-                  <Pressable
-                    onPress={() => setLogFilterUserId(null)}
-                    className={`shrink-0 rounded-full px-3 py-1 ${
-                      logFilterUserId === null
-                        ? "bg-navy"
-                        : "border border-line bg-card"
-                    }`}
-                  >
-                    <Text
-                      className={`text-[11px] font-bold ${
-                        logFilterUserId === null ? "text-white" : "text-ink"
-                      }`}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      All users
-                    </Text>
-                  </Pressable>
-                  {users.slice(0, 20).map((u) => (
-                    <Pressable
-                      key={`af-${u.id}`}
-                      onPress={() => setLogFilterUserId(u.id)}
-                      className={`shrink-0 rounded-full px-3 py-1 ${
-                        logFilterUserId === u.id
-                          ? "bg-navy"
-                          : "border border-line bg-card"
-                      }`}
-                    >
-                      <Text
-                        className={`text-[11px] font-bold ${
-                          logFilterUserId === u.id ? "text-white" : "text-ink"
-                        }`}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                      >
-                        {u.name || u.email || u.id.slice(0, 8)}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
+                <UserFilterChips
+                  users={users}
+                  selectedUserId={logFilterUserId}
+                  onSelect={setLogFilterUserId}
+                />
                 <UserActivityLogsTab
                   rows={userLogs}
                   page={userLogPage}
@@ -1830,51 +1791,11 @@ function AdminConsole() {
             ) : null}
             {usersSection === "Profile Entries" ? (
               <View className="flex-1">
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={true}
-                  contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
-                >
-                  <Pressable
-                    onPress={() => setLogFilterUserId(null)}
-                    className={`shrink-0 rounded-full px-3 py-1 ${
-                      logFilterUserId === null
-                        ? "bg-navy"
-                        : "border border-line bg-card"
-                    }`}
-                  >
-                    <Text
-                      className={`text-[11px] font-bold ${
-                        logFilterUserId === null ? "text-white" : "text-ink"
-                      }`}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      All users
-                    </Text>
-                  </Pressable>
-                  {users.slice(0, 20).map((u) => (
-                    <Pressable
-                      key={`pf-${u.id}`}
-                      onPress={() => setLogFilterUserId(u.id)}
-                      className={`shrink-0 rounded-full px-3 py-1 ${
-                        logFilterUserId === u.id
-                          ? "bg-navy"
-                          : "border border-line bg-card"
-                      }`}
-                    >
-                      <Text
-                        className={`text-[11px] font-bold ${
-                          logFilterUserId === u.id ? "text-white" : "text-ink"
-                        }`}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                      >
-                        {u.name || u.email || u.id.slice(0, 8)}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
+                <UserFilterChips
+                  users={users}
+                  selectedUserId={logFilterUserId}
+                  onSelect={setLogFilterUserId}
+                />
                 <ProfileEntriesTab
                   entries={profileEntries}
                   types={profileEntryTypes}
@@ -1889,51 +1810,11 @@ function AdminConsole() {
             ) : null}
             {usersSection === "Crash Reports" ? (
               <View className="flex-1">
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={true}
-                  contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
-                >
-                  <Pressable
-                    onPress={() => setLogFilterUserId(null)}
-                    className={`shrink-0 rounded-full px-3 py-1 ${
-                      logFilterUserId === null
-                        ? "bg-navy"
-                        : "border border-line bg-card"
-                    }`}
-                  >
-                    <Text
-                      className={`text-[11px] font-bold ${
-                        logFilterUserId === null ? "text-white" : "text-ink"
-                      }`}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      All users
-                    </Text>
-                  </Pressable>
-                  {users.slice(0, 20).map((u) => (
-                    <Pressable
-                      key={`cr-${u.id}`}
-                      onPress={() => setLogFilterUserId(u.id)}
-                      className={`shrink-0 rounded-full px-3 py-1 ${
-                        logFilterUserId === u.id
-                          ? "bg-navy"
-                          : "border border-line bg-card"
-                      }`}
-                    >
-                      <Text
-                        className={`text-[11px] font-bold ${
-                          logFilterUserId === u.id ? "text-white" : "text-ink"
-                        }`}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                      >
-                        {u.name || u.email || u.id.slice(0, 8)}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
+                <UserFilterChips
+                  users={users}
+                  selectedUserId={logFilterUserId}
+                  onSelect={setLogFilterUserId}
+                />
                 <SystemLogsTab
                   crashes={crashReports}
                   crashPage={crashReportPage}
