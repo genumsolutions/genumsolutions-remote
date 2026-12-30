@@ -272,6 +272,9 @@ function AdminConsole() {
   // U-UI1: stamped after each successful tab load, shown in the console bar.
   const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
   const tabOffsets = useRef<number[]>([]);
+  const tabWidths = useRef<number[]>([]);
+  const tabViewportWidth = useRef(0);
+  const tabScrollX = useRef(0);
   const [backHandlerRef, setBackHandlerRef] =
     useState<BackHandlerRemove | null>(null);
 
@@ -345,20 +348,31 @@ function AdminConsole() {
   }, []);
 
   // Keep the horizontal tab strip scrolled so the active tab stays visible.
-  // Use useLayoutEffect so the scroll happens before the screen paints the
-  // re-render — this keeps the tab strip highlight and scroll position in sync
-  // with the pager's selected page, whether the change came from a swipe or a
-  // tab tap. Offsets come from each tab's measured layout (U-UI1), so a long
-  // label no longer throws the centring off.
+  // 2026-12-30: scroll ONLY when the active tab is not fully visible, and only
+  // by the minimum amount. It used to scroll the active tab to a fixed left
+  // offset on every tap, so the strip shifted left/right even when the tapped
+  // tab was already on screen.
   useLayoutEffect(() => {
     const index = TABS.indexOf(tab);
     if (index < 0) return;
-    const offset = tabOffsets.current[index] ?? index * TAB_MIN_WIDTH;
-    tabScrollRef.current?.scrollTo({
-      x: Math.max(0, offset - 40),
-      y: 0,
-      animated: false,
-    });
+    const x = tabOffsets.current[index];
+    const width = tabWidths.current[index] ?? TAB_MIN_WIDTH;
+    const viewport = tabViewportWidth.current;
+    if (x == null || viewport <= 0) return;
+    const edge = 16;
+    const min = tabScrollX.current + edge;
+    const max = tabScrollX.current + viewport - edge;
+    let target: number | null = null;
+    if (width + edge * 2 >= viewport) {
+      target = Math.max(0, x - edge);
+    } else if (x < min) {
+      target = Math.max(0, x - edge);
+    } else if (x + width > max) {
+      target = Math.max(0, x + width + edge - viewport);
+    }
+    if (target === null || Math.abs(target - tabScrollX.current) < 1) return;
+    tabScrollX.current = target;
+    tabScrollRef.current?.scrollTo({ x: target, y: 0, animated: false });
   }, [tab]);
 
   // (BackHandler for admin editors is registered after the editing state
@@ -1949,6 +1963,13 @@ function AdminConsole() {
           ref={tabScrollRef}
           horizontal
           showsHorizontalScrollIndicator={true}
+          scrollEventThrottle={16}
+          onLayout={(event) => {
+            tabViewportWidth.current = event.nativeEvent.layout.width;
+          }}
+          onScroll={(event) => {
+            tabScrollX.current = event.nativeEvent.contentOffset.x;
+          }}
         >
           <View className="flex-row">
             {TABS.map((t, index) => (
@@ -1957,6 +1978,7 @@ function AdminConsole() {
                 onPress={() => goToTab(t)}
                 onLayout={(event) => {
                   tabOffsets.current[index] = event.nativeEvent.layout.x;
+                  tabWidths.current[index] = event.nativeEvent.layout.width;
                 }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: tab === t }}
