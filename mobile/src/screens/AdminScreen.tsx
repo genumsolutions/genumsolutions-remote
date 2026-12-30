@@ -1779,7 +1779,7 @@ function AdminConsole() {
                 >
                   <Pressable
                     onPress={() => setLogFilterUserId(null)}
-                    className={`rounded-full px-3 py-1 ${
+                    className={`shrink-0 rounded-full px-3 py-1 ${
                       logFilterUserId === null
                         ? "bg-navy"
                         : "border border-line bg-card"
@@ -1789,6 +1789,8 @@ function AdminConsole() {
                       className={`text-[11px] font-bold ${
                         logFilterUserId === null ? "text-white" : "text-ink"
                       }`}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
                     >
                       All users
                     </Text>
@@ -1797,7 +1799,7 @@ function AdminConsole() {
                     <Pressable
                       key={`af-${u.id}`}
                       onPress={() => setLogFilterUserId(u.id)}
-                      className={`rounded-full px-3 py-1 ${
+                      className={`shrink-0 rounded-full px-3 py-1 ${
                         logFilterUserId === u.id
                           ? "bg-navy"
                           : "border border-line bg-card"
@@ -1808,6 +1810,7 @@ function AdminConsole() {
                           logFilterUserId === u.id ? "text-white" : "text-ink"
                         }`}
                         numberOfLines={1}
+                        ellipsizeMode="tail"
                       >
                         {u.name || u.email || u.id.slice(0, 8)}
                       </Text>
@@ -1834,7 +1837,7 @@ function AdminConsole() {
                 >
                   <Pressable
                     onPress={() => setLogFilterUserId(null)}
-                    className={`rounded-full px-3 py-1 ${
+                    className={`shrink-0 rounded-full px-3 py-1 ${
                       logFilterUserId === null
                         ? "bg-navy"
                         : "border border-line bg-card"
@@ -1844,6 +1847,8 @@ function AdminConsole() {
                       className={`text-[11px] font-bold ${
                         logFilterUserId === null ? "text-white" : "text-ink"
                       }`}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
                     >
                       All users
                     </Text>
@@ -1852,7 +1857,7 @@ function AdminConsole() {
                     <Pressable
                       key={`pf-${u.id}`}
                       onPress={() => setLogFilterUserId(u.id)}
-                      className={`rounded-full px-3 py-1 ${
+                      className={`shrink-0 rounded-full px-3 py-1 ${
                         logFilterUserId === u.id
                           ? "bg-navy"
                           : "border border-line bg-card"
@@ -1863,6 +1868,7 @@ function AdminConsole() {
                           logFilterUserId === u.id ? "text-white" : "text-ink"
                         }`}
                         numberOfLines={1}
+                        ellipsizeMode="tail"
                       >
                         {u.name || u.email || u.id.slice(0, 8)}
                       </Text>
@@ -1890,7 +1896,7 @@ function AdminConsole() {
                 >
                   <Pressable
                     onPress={() => setLogFilterUserId(null)}
-                    className={`rounded-full px-3 py-1 ${
+                    className={`shrink-0 rounded-full px-3 py-1 ${
                       logFilterUserId === null
                         ? "bg-navy"
                         : "border border-line bg-card"
@@ -1900,6 +1906,8 @@ function AdminConsole() {
                       className={`text-[11px] font-bold ${
                         logFilterUserId === null ? "text-white" : "text-ink"
                       }`}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
                     >
                       All users
                     </Text>
@@ -1908,7 +1916,7 @@ function AdminConsole() {
                     <Pressable
                       key={`cr-${u.id}`}
                       onPress={() => setLogFilterUserId(u.id)}
-                      className={`rounded-full px-3 py-1 ${
+                      className={`shrink-0 rounded-full px-3 py-1 ${
                         logFilterUserId === u.id
                           ? "bg-navy"
                           : "border border-line bg-card"
@@ -1919,6 +1927,7 @@ function AdminConsole() {
                           logFilterUserId === u.id ? "text-white" : "text-ink"
                         }`}
                         numberOfLines={1}
+                        ellipsizeMode="tail"
                       >
                         {u.name || u.email || u.id.slice(0, 8)}
                       </Text>
@@ -2756,7 +2765,11 @@ function ProductsTab({
                   >
                     {item.name}
                   </Text>
-                  <Text className="shrink-0 text-xs font-black text-navy">
+                  <Text
+                    className="shrink-0 text-xs font-black text-navy"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
                     {item.priceLabel ||
                       `NPR ${item.price.toLocaleString("en-IN")}`}
                   </Text>
