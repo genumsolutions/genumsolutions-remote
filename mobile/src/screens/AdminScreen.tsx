@@ -1667,9 +1667,9 @@ function AdminConsole() {
             />
             ) : null}
             {canDelete && usersSection === "Danger Zone" ? (
-              <View className="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 p-3">
-                <Text className="text-[12px] font-black text-red-700">Danger zone - reset</Text>
-                <Text className="mt-0.5 text-[10px] text-red-600">
+              <View className="mx-4 mb-4 rounded-xl border border-red-400 bg-card p-3">
+                <Text className="text-[12px] font-black text-red-400">Danger zone - reset</Text>
+                <Text className="mt-0.5 text-[10px] text-red-300">
                   Clears preferences / car configs for ALL users. Accounts are kept.
                 </Text>
                 <View className="mt-2 flex-row gap-2">
@@ -1696,9 +1696,9 @@ function AdminConsole() {
                         ],
                       );
                     }}
-                    className="flex-1 rounded-lg border border-red-300 px-3 py-2"
+                    className="flex-1 rounded-lg border border-red-400 px-3 py-2"
                   >
-                    <Text className="text-center text-[11px] font-bold text-red-700">
+                    <Text className="text-center text-[11px] font-bold text-red-400">
                       Clear user preferences
                     </Text>
                   </Pressable>
@@ -1725,9 +1725,9 @@ function AdminConsole() {
                         ],
                       );
                     }}
-                    className="flex-1 rounded-lg border border-red-300 px-3 py-2"
+                    className="flex-1 rounded-lg border border-red-400 px-3 py-2"
                   >
-                    <Text className="text-center text-[11px] font-bold text-red-700">
+                    <Text className="text-center text-[11px] font-bold text-red-400">
                       Fresh start all car data
                     </Text>
                   </Pressable>
@@ -1755,9 +1755,9 @@ function AdminConsole() {
                       ],
                     );
                   }}
-                  className="mt-2 rounded-lg border border-red-300 px-3 py-2"
+                  className="mt-2 rounded-lg border border-red-400 px-3 py-2"
                 >
-                  <Text className="text-center text-[11px] font-bold text-red-700">
+                  <Text className="text-center text-[11px] font-bold text-red-400">
                     Clear all logs
                   </Text>
                 </Pressable>
@@ -1774,7 +1774,7 @@ function AdminConsole() {
               <View className="flex-1">
                 <ScrollView
                   horizontal
-                  showsHorizontalScrollIndicator={false}
+                  showsHorizontalScrollIndicator={true}
                   contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
                 >
                   <Pressable
@@ -1829,7 +1829,7 @@ function AdminConsole() {
               <View className="flex-1">
                 <ScrollView
                   horizontal
-                  showsHorizontalScrollIndicator={false}
+                  showsHorizontalScrollIndicator={true}
                   contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
                 >
                   <Pressable
@@ -1885,7 +1885,7 @@ function AdminConsole() {
               <View className="flex-1">
                 <ScrollView
                   horizontal
-                  showsHorizontalScrollIndicator={false}
+                  showsHorizontalScrollIndicator={true}
                   contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
                 >
                   <Pressable
@@ -2058,7 +2058,7 @@ function AdminConsole() {
         <ScrollView
           ref={tabScrollRef}
           horizontal
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndicator={true}
         >
           <View className="flex-row">
             {TABS.map((t, index) => (
@@ -5172,7 +5172,7 @@ function UsersSection({
             {/* Shortlist picker: tap a user chip to open their detail page. */}
             <ScrollView
               horizontal
-              showsHorizontalScrollIndicator={false}
+              showsHorizontalScrollIndicator={true}
               className="mb-3"
               contentContainerStyle={{ gap: 8, paddingRight: 8 }}
             >
